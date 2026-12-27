@@ -82,4 +82,9 @@ Hoon: "cứ bám sát theo giá thực tế và cơ chế của game". Đơn v�
 - Nhân vật tự chạy xe; xe đổi theo độ giàu, ví dụ xe đạp, xe máy, ô tô.
 - Quần áo cũng đổi theo tài sản.
 - Tới lượt ai thì camera chuyển sang góc nhìn của người chơi đó.
-- Hệ quả (đề xuất, chưa chốt): người chơi chỉ chọn nhân vật, không chọn xe làm quân nữa.
+- Người chơi chỉ chọn nhân vật, không chọn xe làm quân nữa (thay dòng "Quân đi" ở đầu bản này).
+- Camera: CHỈ góc nhìn thứ ba, sau lưng nhân vật. Không có góc nhìn thứ nhất, kể cả lúc gặp môi giới.
+- Tài sản để xét bậc = tiền mặt + giá trị nhà. 4 bậc: xe đạp, xe máy, ô tô, xe sang; quần áo đổi theo bậc.
+- Bản đầu có: cảnh lên đời/xuống đời, môi giới đổi thái độ, nhà đổi theo chủ, đấu giá. Để sau khi cân bằng giá: trả giá, sự kiện vùng.
+- Hoon muốn nhà cửa, cảnh vật giống ngoài đời nhất có thể.
+- Hoon hỏi đổi Tháp Rùa giữa vòng thành Landmark 81: đang xem xét, chưa chốt.
