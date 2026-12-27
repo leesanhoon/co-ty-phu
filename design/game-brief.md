@@ -87,4 +87,6 @@ Hoon: "cứ bám sát theo giá thực tế và cơ chế của game". Đơn v�
 - Tài sản để xét bậc = tiền mặt + giá trị nhà. 4 bậc: xe đạp, xe máy, ô tô, xe sang; quần áo đổi theo bậc.
 - Bản đầu có: cảnh lên đời/xuống đời, môi giới đổi thái độ, nhà đổi theo chủ, đấu giá. Để sau khi cân bằng giá: trả giá, sự kiện vùng.
 - Hoon muốn nhà cửa, cảnh vật giống ngoài đời nhất có thể.
-- Hoon hỏi đổi Tháp Rùa giữa vòng thành Landmark 81: đang xem xét, chưa chốt.
+- Hoon chốt 28/12/2026: mỗi vùng một biểu tượng phía sau dãy nhà: chợ nổi (miền Tây), Landmark 81 (Sài Gòn), Chùa Cầu (miền Trung), Tháp Rùa (Hà Nội).
+- Hoon chốt 28/12/2026: giữa vòng là hồ và công viên chung, có thuyền, hàng rong, người đi dạo. Người giàu nhất được dựng tượng vàng giữa hồ; đổi người dẫn đầu thì đổi tượng.
+- Nhà cửa làm theo ảnh phố thật từng vùng, vẫn phải chạy mượt trên trình duyệt. Biển hiệu dùng tên tự đặt, không dùng thương hiệu thật.
