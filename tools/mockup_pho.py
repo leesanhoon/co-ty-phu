@@ -152,10 +152,10 @@ S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium Hig
 S.render.resolution_x = RONG; S.render.resolution_y = RONG * 9 // 16; S.render.image_settings.file_format = 'PNG'
 os.makedirs(RA, exist_ok=True)
 sB = o_so(BAN)[1]
-MAY = {'di': ((*vt(3, -4.9, -.3), 4.3), (*vt(3, 4.6, 0), 2.6), 22), 'mua': ((*vt(3, sB - 2.7, -3.0), 2.6), (*vt(3, sB + .1, 4.2), .95), 24), 'tuyen': ((0, -62, 55), (0, -3.6, 0), 35)}
+MAY = {'di': ((*vt(3, -5.2, .1), 4.3), (*vt(3, 4.6, 0), 2.6), 22), 'mua': ((*vt(3, sB - 2.7, -3.0), 2.6), (*vt(3, sB + .1, 4.2), .95), 24), 'tuyen': ((0, -62, 55), (0, -3.6, 0), 35)}
 for v in GOC.split(','):
     qs = [QUAN('q_xichlo', 24 if v == 'di' else BAN, 180, .95), QUAN('q_cub', 26, 90), QUAN('q_aodai', 18, 180), QUAN('q_cub', 3, 90)]
-    if v == 'di': qs += [dat('xx1', *vt(3, .5, -.3), .02, 24, .62), dat('xx2', *vt(3, 1.1, -1.3), .02, -17, .62)]
+    if v == 'di': qs += [dat('xx1', *vt(3, 8.3, -.5), .02, 24, .8), dat('xx2', *vt(3, 8.9, -1.6), .02, -17, .8)]
     p, t, f = MAY[v]; cam.lens = f; co.location = p; co.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
     S.render.filepath = f'{RA}/{v}.png'; bpy.ops.render.render(write_still=True); print('MOCKUP XONG', v, flush=True)
     for o in qs: bpy.data.objects.remove(o)
