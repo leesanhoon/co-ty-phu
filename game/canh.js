@@ -45,7 +45,7 @@
   }
   async function napMau(tien) {
     const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); let n = 0;
-    await Promise.all(TEN.map(async t => { const g = (await l.loadAsync('models/' + t + '.glb')).scene; g.updateMatrixWorld(true); g.traverse(o => { if (o.isMesh) { o.material = suaMat(o.material); o.castShadow = o.receiveShadow = true; } }); kho[t] = g; tien && tien(++n / TEN.length); }));
+    await Promise.all(TEN.map(async t => { const g = (await l.loadAsync('models/' + t + '.glb')).scene; g.updateMatrixWorld(true); const son = { sg1: '#ffe9bf', sg2: '#cfe6dc', sg3: '#ffd9c6', sg4: '#dfe6f2' }[t]; g.traverse(o => { if (o.isMesh) { o.material = suaMat(o.material); if (son && !o.material.userData.son) { o.material.color.multiply(new T.Color(son)); o.material.userData.son = 1; } o.castShadow = o.receiveShadow = true; } }); kho[t] = g; tien && tien(++n / TEN.length); }));
   }
   function cayDa() { // cây tán tròn: thân + các tấm lá, pháp tuyến hướng ra ngoài để tán sáng đều
     let sd = 11; const rd = (a, b) => { sd = sd * 16807 % 2147483647; return a + sd / 2147483647 * (b - a); };
@@ -95,7 +95,7 @@
     // ô trên đường
     const [x, y] = vt(k, s, 1.5), khu = L.BAN[o].khu, nen = nam(chu([String(so)], 2.3, 1.62, { nen: '#3b3a3d', vien: MAU_KHU[khu], cao: .62 }), x, y, .012, th);
     const bang = new T.Group(); { const b = hop(.8, .05, 1, 0, 0, .52, mau('#b3140f', .4), 0, bang), n = chu(['NHÀ', 'BÁN'], .76, .9, { cao: .8 }); n.position.set(0, .54, .032); bang.add(n); bang.rotation.y = q * R; bang.position.copy(V(...vt(k, s - 1.25, 3.35), HE)); scene.add(bang); }
-    lo[o] = { g, than, tangs, co, nen, bang, c, k, s, q, chu: -2, tang: -1, cao: 0, dich: 0 };
+    lo[o] = { t, g, than, tangs, co, nen, bang, c, k, s, q, chu: -2, tang: -1, cao: 0, dich: 0 };
   }
   function nha(o, chuNha, tang, cam_) {
     const n = lo[o]; if (n.chu === chuNha && n.tang === tang && n.cam === cam_) return; R3.shadowMap.needsUpdate = true; n.co.visible = chuNha >= 0; n.bang.visible = chuNha < 0; const mc = chuNha >= 0 ? mau(MAU_CHU[chuNha], .55) : mau('#efe7d6', .6); if (chuNha >= 0) n.co.material = mc;
@@ -171,5 +171,5 @@
     const co = () => { const w = innerWidth, h_ = innerHeight; R3.setSize(w, h_, false); cam.aspect = w / h_; cam.updateProjectionMatrix(); post && post.setSize(w, h_, false); }; addEventListener('resize', co); co();
   }
   function ve(dt) { gio += dt; if (songMap) songMap.offset.set(gio * .012, gio * .008); for (const o in lo) { const n = lo[o]; if (Math.abs(n.cao - n.dich) > .001) { n.cao += (n.dich - n.cao) * Math.min(1, dt * 3.5); R3.shadowMap.needsUpdate = true; } n.than.position.y = n.cao; n.tangs.position.y = n.cao - n.dich; } post ? post.render(dt) : R3.render(scene, cam); }
-  self.CANH = { nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
+  self.CANH = { dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
 })();
