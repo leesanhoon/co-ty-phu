@@ -160,14 +160,17 @@
     mo();
   }
   // ---------- camera sau lưng người đang đi
-  const cA = new T.Vector3(), cB = new T.Vector3(); let camSan = false, fov = 50;
+  const cA = new T.Vector3(), cB = new T.Vector3(); let camSan = false, fov = 50, bay = null; const bA = new T.Vector3(), bB = new T.Vector3();
   function camera(dt, ngay) {
     const c = CANH.cam; let f = 52;
     if (!H) { const a = performance.now() * .00004 + .6; cA.set(Math.sin(a) * 34, 21, Math.cos(a) * 34); cB.set(0, 1, 0); f = 48; }
     else if (toan) { cA.copy(CANH.V(0, -50, 54)); cB.copy(CANH.V(0, 1.5, 0)); f = 50; }
     else { const p = ng[H.luot]; if (canhMua && canhMua.i === H.luot && !dangChay) { const l = CANH.lo[canhMua.o], xe = p.b > 1; cA.copy(CANH.V(...CANH.vt(l.k, l.s - (xe ? 6.6 : 4.6), -1.6), xe ? 3.1 : 2.5)); cB.copy(CANH.V(...CANH.vt(l.k, l.s + .6, 2.6), .55)); }
       else { const xa = [4.6, 4.9, 7.6, 8.4][Math.max(0, p.b)], cao = p.b > 1 ? 3.3 : 2.75, r = p.g.rotation.y + xoay; cB.set(Math.sin(r), 0, Math.cos(r)); cA.copy(p.g.position).addScaledVector(cB, -xa); cA.y = cao; cB.multiplyScalar(4.5).add(p.g.position); cB.y = dangChay ? .9 : .1; if (dangChay) xoay *= Math.exp(-dt * 2); } }
-    const k = ngay || !camSan ? 1 : 1 - Math.exp(-dt * (toan ? 3 : 4.2)); camSan = true; vtCam.lerp(cA, k); nhinCam.lerp(cB, k); fov += (f - fov) * k; c.position.copy(vtCam); c.lookAt(nhinCam); if (Math.abs(c.fov - fov) > .01) { c.fov = fov; c.updateProjectionMatrix(); }
+    // đổi sang người ở xa: bay vòng lên trên mái rồi hạ xuống, không xuyên qua nhà
+    const xaCam = Math.hypot(vtCam.x - cA.x, vtCam.z - cA.z); if (ngay || !camSan || !H || toan) bay = null; else if (!bay && xaCam > 9) { bay = { t: 0, d: Math.min(1.7, .9 + xaCam * .02), h: Math.min(17, 11 + xaCam * .15) }; bA.copy(vtCam); bB.copy(nhinCam); }
+    if (bay) { bay.t = Math.min(1, bay.t + dt / bay.d); const x = bay.t, e = Math.max(0, Math.min(1, (x - .22) / .56)), q = e * e * (3 - 2 * e), n = Math.min(1, x / .3, (1 - x) / .3), cao = n * n * (3 - 2 * n); vtCam.lerpVectors(bA, cA, q); vtCam.y += Math.max(0, bay.h - vtCam.y) * cao; nhinCam.lerpVectors(bB, cB, q); if (x === 1) bay = null; }
+    const k = ngay || !camSan ? 1 : 1 - Math.exp(-dt * (toan ? 3 : 4.2)); camSan = true; if (!bay) { vtCam.lerp(cA, k); nhinCam.lerp(cB, k); } fov += (f - fov) * k; c.position.copy(vtCam); c.lookAt(nhinCam); if (Math.abs(c.fov - fov) > .01) { c.fov = fov; c.updateProjectionMatrix(); }
   }
   function nhan() { const n = $('#nhan'), hienn = !!H && toan; n.hidden = !hienn; if (!hienn) return; if (!n.children.length) n.innerHTML = L.KHU.map((k, i) => `<div style="--m:${CANH.MAU_KHU[i]}"><b>${esc(k.ten)}</b>${tr(k.gia)}/căn</div>`).join(''); L.KHU.forEach((k, i) => { const c = CANH.cho(k.o[0]), d = CANH.cho(k.o[k.so - 1]), p = CANH.V(...CANH.vt(c.k, (c.s + d.s) / 2, c.k % 2 ? 11 : c.k ? 6 + (i % 2) * 2.5 : 5 + (i % 2) * 7), 4).project(CANH.cam); n.children[i].style.left = (p.x + 1) / 2 * innerWidth + 'px'; n.children[i].style.top = (1 - p.y) / 2 * innerHeight + 'px'; }); }
 
@@ -180,6 +183,6 @@
     for (const w of tw.slice()) { w.t += d; const x = Math.min(1, w.t / w.d); if (w.ma === ma) w.f(x, d); if (x === 1 || w.ma !== ma) { tw.splice(tw.indexOf(w), 1); w.ma === ma && w.ok(); } }
     document.body.classList.toggle('toan', !!H && toan); { const k = H ? CANH.cho(H.ng[H.luot].o).k : 3; if (k !== AM.k) AM.vung(k); } camera(dt); CANH.cam.updateMatrixWorld(); nhan(); PHO.di(dt); if (!GAME.nghiVe) CANH.ve(dt);
   }
-  const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
+  const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, camera, datNg, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
   CANH.nap($('#c'), { nhe: Q.has('nhe'), tien: x => { $('#tien').value = x; } }).then(() => { PHO.dung(); moigioi = CANH.ban('moigioi'); moigioi.visible = false; CANH.scene.add(moigioi); taoXx(); $('#tai').hidden = true; $('[data-l=tieng]').textContent = AM.tat ? 'Bật tiếng' : 'Tắt tiếng'; menu(); if (Q.get('phong')) vaoPhong(Q.get('phong').toUpperCase().slice(0, 6)); if (Q.get('man')) manThu(Q.get('man')); requestAnimationFrame(khungHinh); self.XONG = 1; }).catch(e => { console.error(e); $('#taichu').textContent = 'Không dựng được phố. Hãy tải lại trang.'; self.HONG = String(e && e.stack || e); });
 })();
