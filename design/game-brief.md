@@ -19,3 +19,11 @@ Chưa qua cổng trước thì không làm cổng sau.
 
 ## Tránh
 - Không dùng tên, logo, nhân vật, hình ô, thẻ bài hay bố cục trang trí của Monopoly hoặc game cờ tỷ phú khác. Tên ô, thẻ, giá tiền và hình vẽ là của riêng game.
+
+## Ý tưởng chính, Hoon chốt lại 27/12/2026 (thay cho bàn cờ có ô vuông ở mockup 1)
+- Con phố là bàn cờ. Quân đi trên mặt đường, hai bên là dãy nhà gắn biển số: bên lẻ 1, 3, 5; bên chẵn 2, 4, 6. Đi lần lượt 1, 2, 3, 4.
+- Đường khép vòng: Hà Nội, Huế - Hội An, Sài Gòn, miền Tây, về xuất phát.
+- Camera theo sau quân, hơi cao, nhìn dọc phố; có nút xem toàn tuyến từ trên cao.
+- Dừng ở căn chưa có chủ: một môi giới đứng trước nhà bước ra chào, nói tên nhà, giá, tiền thuê; người chơi chọn mua hay không.
+- Mua xong nhà mang màu/cờ của chủ; người khác dừng phải trả tiền thuê. Nâng cấp thì chính căn nhà cao và đẹp lên.
+- Lộc trời, khí vận, kẹt xe, quán cóc, bến xe là điểm dừng thật trên phố.

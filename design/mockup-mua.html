@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Cờ Tỷ Phú - gặp môi giới</title>
+<link rel="stylesheet" href="../../danh-co/game/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:"Be Vietnam Pro",sans-serif;color:#34241a;background:#222}
+#nen{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+.the{position:absolute;background:#f6ecd6;border:2px solid #96764e;border-radius:10px;box-shadow:0 6px 18px rgba(30,15,5,.4)}
+.ng{top:28px;width:270px;height:92px;padding:10px 16px 10px 86px}
+.ng i{position:absolute;left:14px;top:14px;width:60px;height:60px;border-radius:50%;background:var(--m);color:#fff;font:800 26px/60px "Be Vietnam Pro";text-align:center}
+.ng b{display:block;font-size:19px;font-weight:600;line-height:28px}
+.ng strong{display:block;font-size:26px;font-weight:800;line-height:36px;font-variant-numeric:tabular-nums}
+.luot{background:#7c1f1a;border-color:#f0c04a;color:#fff3d8}
+.mua{left:50%;bottom:28px;transform:translateX(-50%);width:1240px;padding:26px 32px;display:flex;align-items:center;gap:32px}
+.mua .loi{flex:1}.mua small{font-size:19px;font-weight:600;color:#7c1f1a;line-height:28px;display:block}
+.mua p{font-size:25px;line-height:36px;font-weight:600}
+dl{display:flex;gap:28px;margin-top:12px}dt{font-size:17px;line-height:24px}dd{margin:0;font-size:24px;font-weight:800;line-height:32px}
+.nut{display:flex;flex-direction:column;gap:12px;width:270px}
+button{font:800 23px "Be Vietnam Pro";height:66px;border-radius:8px;border:2px solid #96764e;background:#fffaf0;color:#34241a}
+button.c{background:#b8291f;border-color:#7c1f1a;color:#fff}
+</style>
+<img id="nen" alt="">
+<div class="the ng luot" style="left:28px;--m:#d9782d"><i>H</i><b>Hoon</b><strong>1.180 tr</strong></div>
+<div class="the ng" style="left:314px;--m:#2b7fb8"><i>L</i><b>Lan</b><strong>940 tr</strong></div>
+<div class="the ng" style="right:314px;--m:#2f8f5b"><i>M</i><b>Máy 1</b><strong>1.325 tr</strong></div>
+<div class="the ng" style="right:28px;--m:#7a4fa3"><i>T</i><b>Máy 2</b><strong>760 tr</strong></div>
+<div class="the mua"><div class="loi"><small>Môi giới nhà số 15, Hàng Đào</small><p>Chào anh Hoon! Căn này mặt tiền phố cổ, chưa có chủ. Anh lấy luôn không?</p>
+<dl><div><dt>Giá nhà</dt><dd>160 tr</dd></div><div><dt>Tiền thuê</dt><dd>12 tr</dd></div><div><dt>Lên một tầng</dt><dd>100 tr</dd></div><div><dt>Còn lại sau khi mua</dt><dd>1.020 tr</dd></div></dl></div>
+<div class="nut"><button class="c">Mua 160 tr</button><button>Không mua</button></div></div>
+<script>document.getElementById('nen').src=new URLSearchParams(location.search).get('nen')</script></html>
