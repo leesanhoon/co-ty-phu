@@ -76,3 +76,10 @@ Hoon: "cứ bám sát theo giá thực tế và cơ chế của game". Đơn v�
 - Tỷ lệ trong game: Hà Nội = Sài Gòn; miền Trung khoảng 69% (Đà Nẵng thật khoảng 68%). Miền Tây được nâng lên khoảng 31%, thật thấp hơn, để tiền thuê còn đáng kể.
 - Bậc giá giữa các khu trong cùng vùng là chọn cho game, không phải giá thật của từng khu. Chưa tra giá Đà Lạt, Sa Đéc, Cao Lãnh.
 - Cơ chế: có trọn khu thì tiền thuê gấp đôi và được xây thêm tầng; mỗi tầng thuê tăng.
+
+## Nhân vật, xe, quần áo, camera (Hoon chốt 28/12/2026)
+- Nhãn giá ghi "tr/căn".
+- Nhân vật tự chạy xe; xe đổi theo độ giàu, ví dụ xe đạp, xe máy, ô tô.
+- Quần áo cũng đổi theo tài sản.
+- Tới lượt ai thì camera chuyển sang góc nhìn của người chơi đó.
+- Hệ quả (đề xuất, chưa chốt): người chơi chỉ chọn nhân vật, không chọn xe làm quân nữa.

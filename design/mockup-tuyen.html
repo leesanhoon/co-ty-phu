@@ -22,7 +22,7 @@ let dau=1;const SL=[2,2,3,2,2,3,3,4,2,2,3];
 DIEM.khu.forEach(([t,k,m],i)=>{const c=[];for(let j=0;j<SL[i];j++)c.push(VT[dau++]);
 const xs=c.map(q=>q[0]),tb=v=>v.reduce((a,b)=>a+b)/v.length;let x=tb(xs),y=tb(c.map(q=>q[1]));
 if(k==0){y=.045;if(i==0)x+=.018;if(i==1)x-=.012}if(k==2)y=.955;if(k==1)x=Math.min(...xs)-.018;if(k==3)x=Math.max(...xs)+.018;
-nhan('khu',x,y,t,`rgb(${m})`,GIA[t]+' tr mỗi căn');
+nhan('khu',x,y,t,`rgb(${m})`,GIA[t]+' tr/căn');
 const e=document.body.lastChild;if(k==1)e.style.transform='translate(-100%,-50%)';if(k==3)e.style.transform='translate(0,-50%)'});
 document.getElementById('nen').src=nen};
 document.head.append(s);
