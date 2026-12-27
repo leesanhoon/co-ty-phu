@@ -22,7 +22,7 @@ Chưa qua cổng trước thì không làm cổng sau.
 
 ## Ý tưởng chính, Hoon chốt lại 27/12/2026 (thay cho bàn cờ có ô vuông ở mockup 1)
 - Con phố là bàn cờ. Quân đi trên mặt đường, dãy NGOÀI là nhà mua được, gắn biển số 1-28. Dãy TRONG vẫn là nhà nhưng không bán: hàng quán có chức năng và nhà dân làm cảnh (thay cho bản chẵn/lẻ hai bên, Hoon chỉnh 28/12/2026).
-- Đường khép vòng: miền Tây, Sài Gòn, miền Trung, Hà Nội, về xuất phát. Giá tăng dần theo đường đi.
+- Đường khép vòng: miền Tây, Sài Gòn, miền Trung, Hà Nội, về xuất phát. Giá: miền Tây rẻ nhất, miền Trung ở giữa, Sài Gòn và Hà Nội bằng nhau.
 - Camera theo sau quân, hơi cao, nhìn dọc phố; có nút xem toàn tuyến từ trên cao.
 - Dừng ở căn chưa có chủ: một môi giới đứng trước nhà bước ra chào, nói tên nhà, giá, tiền thuê; người chơi chọn mua hay không.
 - Mua xong nhà mang màu/cờ của chủ; người khác dừng phải trả tiền thuê. Nâng cấp thì chính căn nhà cao và đẹp lên.
@@ -33,21 +33,22 @@ Tên khu và cách chia căn là đề xuất, Hoon chưa duyệt từng tên. 1
 
 | Vùng | Khu | Người | Căn | Căn cứ |
 |---|---|---|---|---|
-| Miền Tây | Dãy trọ Thầy Ba | Thầy Giáo Ba | 2 | quê Sa Đéc, từng mở quán bánh tằm bì |
-| Miền Tây | Trại Rắn Châu Á | Snake | 2 | quê Long An, biệt danh Rắn Châu Á; đang sống ở Hà Nội |
-| Miền Tây | Biệt phủ Cao Lãnh của Bô | Rambo | 3 | quê Cao Lãnh, biệt danh Tui Tên Bô |
-| Sài Gòn | Hẻm Pew Ăn Uống | PewPew | 2 | tiệm bánh mì mở ở Sài Gòn 2018 |
-| Sài Gòn | Phòng thu Vi Rút | ViruSs | 2 | làm nhạc; quê Hà Nội |
-| Sài Gòn | Biệt thự Xe Mê | Xemesis | 3 | sống ở TP.HCM, nhà kinh doanh xe máy |
-| Miền Trung | Đồi Mít Thy | MisThy | 3 | quê Đà Lạt |
-| Miền Trung | Trại Đi Rừng Lê Vi | Levi | 4 | cựu tuyển thủ đi rừng; CHƯA tìm được quê, xếp theo nghề |
-| Hà Nội | Hầm Người Mìn | Bomman | 2 | quê Hà Nội, biệt danh Người Mìn |
+| Miền Tây | Dãy trọ Thầy Ba Gà | Thầy Giáo Ba | 2 | quê Sa Đéc, từng mở quán bánh tằm bì |
+| Miền Tây | Trại Rắn Miệt Vườn | Snake | 2 | quê Long An, biệt danh Rắn Châu Á; đang sống ở Hà Nội |
+| Miền Tây | Nhà Vườn Bô Lão | Rambo | 3 | quê Cao Lãnh, biệt danh Tui Tên Bô |
+| Sài Gòn | Hẻm Bánh Mì Píu | PewPew | 2 | tiệm bánh mì mở ở Sài Gòn 2018 |
+| Sài Gòn | Phòng Thu Cảm Cúm | ViruSs | 2 | làm nhạc; quê Hà Nội |
+| Sài Gòn | Biệt Thự Mê Xe | Xemesis | 3 | sống ở TP.HCM, nhà kinh doanh xe máy |
+| Miền Trung | Đồi Mít Ướt | MisThy | 3 | quê Đà Lạt |
+| Miền Trung | Trại Thợ Rừng | Levi | 4 | cựu tuyển thủ đi rừng; CHƯA tìm được quê, xếp theo nghề |
+| Hà Nội | Hầm Bom Xịt | Bomman | 2 | quê Hà Nội, biệt danh Người Mìn |
 | Hà Nội | Xóm Nhím Gáy | Nhism | 2 | quê Hà Nội, báo gọi là "gáy siêu khét" |
-| Hà Nội | Khu phố An Liễng | Độ Mixi | 3 | sống ở Hà Nội, quê Cao Bằng; khu đắt nhất |
+| Hà Nội | Khu phố An Liểng | Độ Mixi | 3 | sống ở Hà Nội, quê Cao Bằng |
 
 - Đã bỏ theo ý Hoon: Ốc, Hoàng Luân (gồm cả thẻ Pháp sư Pe Lu).
 - Chỉ đùa về nghề, món ăn, câu cửa miệng. Không đụng đời tư, không dùng mặt, giọng, địa chỉ thật.
-- Chưa chốt: chơi với bạn bè hay đăng công khai. Nếu công khai thì dùng tên nhại cho tất cả.
+- Hoon chốt 28/12/2026: ĐĂNG CÔNG KHAI, nên trong game chỉ dùng tên nhại; cột "Người" chỉ để nội bộ, không đưa vào game.
+- Hoon chốt 28/12/2026: Hà Nội và Sài Gòn đắt ngang nhau, khu An Liểng không được đắt nhất (tránh kiểu nịnh). Đề xuất: cả 14 căn hai vùng này cùng giá 300 tr, cùng tiền thuê 28 tr. Môi giới không tâng bốc khu nào.
 
 ## 40 điểm dừng (đề xuất)
 28 căn nhà, 8 hàng quán ở dãy trong (mỗi vùng 2), 4 góc đường.
