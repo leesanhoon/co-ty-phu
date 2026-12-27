@@ -5,8 +5,9 @@ import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); __file__ = os.path.join(HERE, 'mockup_pho.py')
 exec(open(__file__).read().split('# ---------- đất, đường')[0])
 os.makedirs(RA, exist_ok=True)
+exec(open(os.path.join(HERE, 'bieu_tuong.py')).read())
 CHON = A[4].split(',') if len(A) > 4 else list(KHO)
-NGAN = {'moigioi': 14000, 'q_aodai': 12000, 'q_doanhnhan': 12000, 'q_cub': 12000, 'q_xichlo': 12000, 'q_banhmi': 8000, 'thaprua': 12000, 'khuevan': 9000, 'nhatho': 12000, 'mieu': 9000,
+NGAN = {'chuacau': 30000, 'lm81': 9000, 'moigioi': 14000, 'q_aodai': 12000, 'q_doanhnhan': 12000, 'q_cub': 12000, 'q_xichlo': 12000, 'q_banhmi': 8000, 'thaprua': 12000, 'khuevan': 9000, 'nhatho': 12000, 'mieu': 9000,
         'da': 5000, 'dua': 2500, 'chuoi': 2000, 'ghenhua': 500, 'cot': 1500, 'gio': 1200, 'den1': 700, 'den2': 700, 'den3': 700, 'den4': 700}
 MAC, ANH = 8000, 1024
 THO = {'mieu': .05, 'khuevan': .02}                      # gộp đỉnh thô: mẫu ở xa, nhiều mảnh rời
