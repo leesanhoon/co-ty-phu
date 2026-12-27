@@ -21,19 +21,36 @@
     a.updateWorldMatrix(true, true); const A = vt(a), B = vt(b), C = vt(c), m = A.distanceTo(B), n = B.distanceTo(C), h = dich.clone().sub(A), d = Math.min(h.length(), (m + n) * .995); h.normalize();
     const x = (m * m - n * n + d * d) / (2 * d), y = Math.sqrt(Math.max(0, m * m - x * x)), k = cuc.clone().addScaledVector(h, -cuc.dot(h)).normalize(), E = h.clone().multiplyScalar(x).addScaledVector(k, y); huong(a, b, E.clone().normalize()); huong(b, c, A.clone().addScaledVector(h, d).sub(A.clone().add(E)).normalize());
   }
+  // Quần áo theo bậc tài sản: [áo, quần] cho từng nhân vật. Đổi màu lúc vẽ, giữ nếp vải của ảnh gốc, chừa da và tóc.
+  const DO = [[['#8fa3ad', '#8a7a5f'], ['#5f97c9', '#3a4658'], ['#2f4a78', '#23262d'], ['#17181c', '#17181c']], [['#a58a63', '#6d6552'], ['#3f8f86', '#4a4f57'], ['#dfe6ee', '#2a3040'], ['#1d2233', '#1d2233']],
+    [['#d9a7a0', '#5b6680'], ['#e3c25c', '#3b4a6b'], ['#33466e', '#33466e'], ['#a3182c', '#c79a3a']], [['#c08457', '#5e5748'], ['#8c5fa8', '#3c3f4a'], ['#3c4654', '#2a2d34'], ['#5c1522', '#1b1a1d']]];
+  const KIEU = { ng_nam1: 0, ng_nam2: 1, ng_nu1: 2 };
+  function vungVai(mesh) { // mỗi đỉnh: phần thuộc thân trên, phần thuộc chân, phần thuộc hông
+    const g = mesh.geometry; if (g.attributes.vungVai) return; const J = g.attributes.skinIndex, W = g.attributes.skinWeight, n = J.count, a = new Float32Array(n * 3), loai = mesh.skeleton.bones.map(b => /Hips|^hip_|pelvis/.test(b.name) ? 2 : /UpLeg|Leg_|upperleg|lowerleg/.test(b.name) ? 1 : /Spine|spine|Shoulder|clavicle|shoulder|Arm|arm_|Neck|neck/.test(b.name) ? 0 : -1);
+    for (let i = 0; i < n; i++) for (const c of ['X', 'Y', 'Z', 'W']) { const k = loai[J['get' + c](i)]; if (k >= 0) a[i * 3 + k] += W['get' + c](i); } g.setAttribute('vungVai', new T.BufferAttribute(a, 3));
+  }
+  function vai(mesh, kieu) { // kieu 0 đồ rời (áo hoặc quần), 1 áo trắng quần kaki, 2 áo trắng quần trắng
+    vungVai(mesh); const quan = /Bottom/.test(mesh.material.name), m = mesh.material = mesh.material.clone(), u = { cAo: { value: new T.Color() }, cQuan: { value: new T.Color() } }; const K = kieu ? kieu : quan ? 3 : 0;
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 vungVai; varying vec3 vVai;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvVai = vungVai;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVai; uniform vec3 cAo, cQuan;').replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 g = pow(max(diffuseColor.rgb, 0.), vec3(1. / 2.2)); float mx = max(g.r, max(g.g, g.b)), mn = min(g.r, min(g.g, g.b)), sang = dot(g, vec3(.3, .59, .11)), trang = (1. - smoothstep(.11, .19, (mx - mn) / max(mx, .01))) * smoothstep(.3, .45, sang), a = 0., q = 0., ra = .9, rq = .9;
+          ${['a = 1.; ra = .27;', 'a = smoothstep(.4, .6, vVai.x + vVai.z) * trang; q = smoothstep(.4, .6, vVai.y + vVai.z) * (1. - trang); rq = .68;', 'q = smoothstep(.4, .6, vVai.y + vVai.z) * trang; a = smoothstep(.4, .6, vVai.x) * trang; rq = .86;', 'q = 1.; rq = .66;'][K]}
+          diffuseColor.rgb = mix(diffuseColor.rgb, cAo * pow(min(sang / ra, 1.25), 2.2), a); diffuseColor.rgb = mix(diffuseColor.rgb, cQuan * pow(min(sang / rq, 1.25), 2.2), q); }`); };
+    m.customProgramCacheKey = () => 'vai' + K; return u;
+  }
   function tao(loai, mau) {
-    const L = LOAI[loai % LOAI.length], g = new T.Group(), than = new T.Group(), ng = T.SkeletonUtils.clone(CANH.kho[L.id]); than.add(ng); g.add(than); const X = {}, goc = [], ngon = [];
-    ng.traverse(o => { if (o.isBone) { goc.push([o, o.quaternion.clone(), o.position.clone()]); for (const k in XUONG) if (!X[k] && XUONG[k].test(o.name)) X[k] = o; const f = /(?:Index|Middle|Ring|Pinky)([123])_|^(?:index|middle|ring|pinky)_0([123])_/.exec(o.name); if (f) ngon.push([o, +(f[1] || f[2])]); } if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (/Top|Bottom/.test(o.material.name) && L.id === 'ng_nam1') { o.material = o.material.clone(); o.userData.ao = /Top/.test(o.material.name); } } });
+    const L = LOAI[loai % LOAI.length], g = new T.Group(), than = new T.Group(), ng = T.SkeletonUtils.clone(CANH.kho[L.id]); than.add(ng); g.add(than); const X = {}, goc = [], ngon = [], doVai = [];
+    ng.traverse(o => { if (o.isBone) { goc.push([o, o.quaternion.clone(), o.position.clone()]); for (const k in XUONG) if (!X[k] && XUONG[k].test(o.name)) X[k] = o; const f = /(?:Index|Middle|Ring|Pinky)([123])_|^(?:index|middle|ring|pinky)_0([123])_/.exec(o.name); if (f) ngon.push([o, +(f[1] || f[2])]); } if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (L.id !== 'ng_nam1' || /Top|Bottom/.test(o.material.name)) doVai.push(vai(o, KIEU[L.id])); } });
     for (const k in XUONG) if (!X[k]) throw Error(L.id + ' thiếu xương ' + k);
     const p = { g, X, pha: 0, b: -1, xe: null, L };
     p.bac = b => {
       if (b === p.b) return; if (p.xe) g.remove(p.xe); p.b = b; p.cfg = XE[b]; p.xe = null; p.banh = [];
       if (p.cfg) { p.xe = CANH.kho[p.cfg.id].clone(true); p.xe.scale.multiplyScalar(p.cfg.co); p.xe.traverse(o => { if (/^banh/.test(o.name)) p.banh.push(o); if (o.isMesh && /^(CarPaint|Paint)$/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(mau); } }); g.add(p.xe); }
-      const ao = ['#e9e4d8', '#7fa3c4', '#2b3a55', '#141416'][Math.max(0, b)]; ng.traverse(o => { if (o.userData.ao) o.material.color.set(L.dao ? mau : ao); }); p.buoc(0, 0);
+      const d = DO[loai % LOAI.length][Math.max(0, b)]; for (const u of doVai) { u.cAo.value.set(b < 0 ? mau : d[0]); u.cQuan.value.set(d[1]); } p.buoc(0, 0);
     };
     p.buoc = (dt, toc) => {
       p.pha += dt * toc; for (const [o, q, t] of goc) { o.quaternion.copy(q); o.position.copy(t); } than.position.set(0, 0, 0); g.updateWorldMatrix(true, true);
-      const W = (x, y, z) => g.localToWorld(v3(x, y, z)), H = (x, y, z) => v3(x, y, z).transformDirection(g.matrixWorld), c = p.cfg;
+      const W = (x, y, z) => g.localToWorld(v3(x, y, z)), H = (x, y, z) => v3(x, y, z).transformDirection(g.matrixWorld), c = p.khoe ? null : p.cfg; // khoe: xuống xe đứng cạnh, quay ra trước
       if (c) {
         const h = g.worldToLocal(vt(X.hong)); than.position.set(c.yen[0] - h.x, c.yen[1] - h.y, c.yen[2] - h.z); g.updateWorldMatrix(true, true); huong(X.lung, X.nguc, H(0, Math.cos(c.nga), Math.sin(c.nga))); huong(X.nguc, X.dau, H(0, 1, c.nga * .3));
         for (const [k, s] of [['T', 1], ['P', -1]]) {
@@ -43,6 +60,7 @@
         for (const [o, i] of ngon) { const n = o.children.find(x => x.isBone); if (n) huong(o, n, [H(0, -.45, .9), H(0, -1, .1), H(0, -.5, -.85)][i - 1]); } // nắm tay
         for (const o of p.banh) o.rotation.x = p.pha / .32;
       } else { // đứng hoặc đi bộ
+        if (p.khoe) { toc = 0; than.position.set((p.b > 1 ? 1.45 : .75) * (p.khoe < 0 ? -1 : 1), 0, p.b > 1 ? .5 : .1); g.updateWorldMatrix(true, true); }
         const a = p.pha * 4.2, m = toc > .05 ? 1 : 0; for (const [k, s] of [['T', 1], ['P', -1]]) { const w = Math.sin(a) * s * m; huong(X['vai' + k], X['khuyu' + k], H(s * .14, -1, -w * .4)); huong(X['khuyu' + k], X['tay' + k], H(s * .06, -1, -w * .4 + .18)); huong(X['dui' + k], X['goi' + k], H(s * .04, -1, w * .5)); huong(X['goi' + k], X['chan' + k], H(0, -1, w * .5 - Math.max(0, Math.cos(a) * s) * .6 * m)); huong(X['chan' + k], X['mui' + k], H(0, -.35, 1)); }
       }
     };

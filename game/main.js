@@ -59,9 +59,23 @@
     }
   }
   function nhaSync(o) { const n = H.nha[o]; CANH.nha(o, n.chu, n.tang, n.cam); }
+  let khoe = null; const daKhoe = new Set(), choKhoe = [];
+  function gocKhoe(p) { // đứng bên phải xe, bị che thì thử bên trái
+    let r = null; for (const s of [1, -1]) { p.khoe = s; p.buoc(0, 0); const t = gocBen(p, s); if (!r || t.che < r.che) r = Object.assign(t, { s }); if (!t.che) break; } p.khoe = r.s; p.buoc(0, 0); return r;
+  }
+  function gocBen(p, s) { // thử nhiều góc trước mặt, lấy góc đầu tiên nhìn thấy trọn người và xe
+    const g = p.g, r = g.rotation.y, x = p.b > 1, W = (a, y, z) => g.localToWorld(new T.Vector3(a, y, z)); g.updateWorldMatrix(true, true); CANH.scene.updateMatrixWorld();
+    const n = (x ? 1.45 : .75) * s, nz = x ? .5 : .1, dich = [W(n, 1.55, nz), W(n, .9, nz), W(n, .3, nz), W(0, .7, x ? 1.6 : .5)], b = W(n * .55, .85, 0), vat = [], ray = new T.Raycaster(), h = new T.Vector3(); let tot = null, it = 99;
+    CANH.scene.traverseVisible(o => { if (o.isMesh && !o.isSkinnedMesh) { let q = o; while (q && q !== g) q = q.parent; if (!q) vat.push(o); } });
+    for (const xa of x ? [6.2, 5, 7.4] : [4, 3.2, 5]) for (const goc of [.42, .15, -.15, .7, -.45, 1, -.8]) { const a = W(n * .55 + Math.sin(goc * s) * xa, 1.7, Math.cos(goc) * xa); let k = 0; for (const d of dich) { h.copy(d).sub(a); ray.far = h.length(); ray.set(a, h.normalize()); if (ray.intersectObjects(vat, false).length) k++; } if (k < it) { it = k; tot = a; } if (!k) return { a, b, che: 0 }; }
+    return { a: tot, b, che: it };
+  }
+  async function khoeDo() { // lên đời: bước xuống đứng cạnh xe mới, mỗi người mỗi bậc một lần
+    while (choKhoe.length) { const i = choKhoe.shift(), p = ng[i], m = ma; if (!p || H.ng[i].thua || p.b < 1) continue; p.khoe = true; p.buoc(0, 0); khoe = gocKhoe(p); PHO.an(p.g.position, 9); CANH.R3.shadowMap.needsUpdate = true; AM.keu('thang', .35); try { await nghi(2.8); } finally { p.khoe = false; p.buoc(0, 0); khoe = null; PHO.an(); CANH.R3.shadowMap.needsUpdate = true; } if (m !== ma) return; }
+  }
   function dongBo() {
     for (const o of L.NHA) nhaSync(o);
-    H.ng.forEach((p, i) => { const b = p.thua ? -1 : H.bac(i), cu = ng[i].b; if (b !== cu) { ng[i].bac(b); CANH.R3.shadowMap.needsUpdate = true; if (!p.thua && ma && H.nLuot) bao(ten(i) + (b > cu ? ' lên đời ' : ' xuống ') + TENXE[b].toLowerCase()); } ng[i].g.visible = !p.thua; });
+    H.ng.forEach((p, i) => { const b = p.thua ? -1 : H.bac(i), cu = ng[i].b; if (b !== cu) { ng[i].bac(b); CANH.R3.shadowMap.needsUpdate = true; if (!p.thua && ma && H.nLuot) bao(ten(i) + (b > cu ? ' lên đời ' : ' xuống ') + TENXE[b].toLowerCase()); if (!p.thua && b > cu && b > 0 && H.nLuot && !daKhoe.has(i + '_' + b)) { daKhoe.add(i + '_' + b); choKhoe.push(i); } } ng[i].g.visible = !p.thua; });
     const g = H.giauNhat(), hon = H.con.some(p => p.i !== g && H.taiSan(p.i) === H.taiSan(g)); if (g !== giau && !hon) { giau = g; tuong(g); if (H.nLuot) bao(ten(g) + ' giàu nhất phố, được dựng tượng vàng'); } bangNg();
   }
   function tuong(i) { const n = CANH.tuongNhom; n.clear(); const p = NGUOI.tao(ghe[i].loai, '#fff'), v = new T.MeshStandardMaterial({ color: '#ffc93c', roughness: .28, metalness: 1 }); p.bac(-1); p.g.traverse(o => { if (o.isMesh) o.material = v; }); p.g.scale.setScalar(1.9); p.g.rotation.y = 0; n.add(p.g); CANH.R3.shadowMap.needsUpdate = true; }
@@ -71,7 +85,7 @@
   function gui(i, m) { if (mang) return mang.gui(m); if (!V.lam(i, m)) return false; hang.push({ sk: V.suKien.splice(0), s: V.xem() }); luu(); chayHang(); return true; }
   async function chayHang() {
     if (dangChay) return; dangChay = true; const m = ma; an();
-    try { while (hang.length && m === ma) { const h = hang.shift(); for (const e of h.sk) { await dien(e); if (m !== ma) return; } H.nap(h.s); dongBo(); } } finally { if (m === ma) dangChay = false; }
+    try { while (hang.length && m === ma) { const h = hang.shift(); for (const e of h.sk) { await dien(e); if (m !== ma) return; } H.nap(h.s); dongBo(); await khoeDo(); if (m !== ma) return; } } finally { if (m === ma) dangChay = false; }
     if (m === ma) hoi();
   }
   const cuaToi = i => mang ? mang.toi === i : ghe[i].may == null;
@@ -118,7 +132,7 @@
   const luu = () => { try { localStorage.setItem('ctp-van', JSON.stringify({ ghe, s: V.xem() })); } catch (e) { } };
   function vao(g, s, mg) {
     AM.im(); AM.xe(1, false); ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); mang = mg || null; ghe = g; giau = -1; toan = false; canhMua = null; hop.open && hop.close(); $('#bao').textContent = ''; for (const p of ng) CANH.scene.remove(p.g); xx.forEach(o => o.visible = false);
-    V = new L.Van(g.map(x => x.ten)); if (s) V.nap(s); H = new L.Van(g.map(x => x.ten)); H.nap(V.xem()); ng = g.map((x, i) => { const p = NGUOI.tao(x.loai, MAU[i]); p.bac(H.ng[i].thua ? -1 : H.bac(i)); const v = new T.Mesh(new T.RingGeometry(.62, .78, 40), new T.MeshBasicMaterial({ color: MAU[i] })); v.rotation.x = -Math.PI / 2; v.position.y = .03; p.g.add(v); CANH.scene.add(p.g); return p; }); CANH.tuongNhom.clear(); H.ng.forEach((p, i) => datNg(i, p.o)); dongBo(); $('#menu').hidden = true; $('#hud').hidden = false; camera(1, true); hoi();
+    khoe = null; daKhoe.clear(); choKhoe.length = 0; V = new L.Van(g.map(x => x.ten)); if (s) V.nap(s); H = new L.Van(g.map(x => x.ten)); H.nap(V.xem()); ng = g.map((x, i) => { const p = NGUOI.tao(x.loai, MAU[i]); p.bac(H.ng[i].thua ? -1 : H.bac(i)); const v = new T.Mesh(new T.RingGeometry(.62, .78, 40), new T.MeshBasicMaterial({ color: MAU[i] })); v.rotation.x = -Math.PI / 2; v.position.y = .03; p.g.add(v); CANH.scene.add(p.g); return p; }); CANH.tuongNhom.clear(); H.ng.forEach((p, i) => datNg(i, p.o)); dongBo(); $('#menu').hidden = true; $('#hud').hidden = false; camera(1, true); hoi();
   }
   function menu() {
     AM.im(); AM.xe(1, false); ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); const cuMang = mang; mang = null; cuMang && cuMang.dong(); H = null; $('#hud').hidden = true; const m = $('#menu'); m.hidden = false; let cu = null; try { cu = JSON.parse(localStorage.getItem('ctp-van')); } catch (e) { }
@@ -165,6 +179,7 @@
     const c = CANH.cam; let f = 52;
     if (!H) { const a = performance.now() * .00004 + .6; cA.set(Math.sin(a) * 34, 21, Math.cos(a) * 34); cB.set(0, 1, 0); f = 48; }
     else if (toan) { cA.copy(CANH.V(0, -50, 54)); cB.copy(CANH.V(0, 1.5, 0)); f = 50; }
+    else if (khoe) { cA.copy(khoe.a); cB.copy(khoe.b); }
     else { const p = ng[H.luot]; if (canhMua && canhMua.i === H.luot && !dangChay) { const l = CANH.lo[canhMua.o], xe = p.b > 1; cA.copy(CANH.V(...CANH.vt(l.k, l.s - (xe ? 6.6 : 4.6), -1.6), xe ? 3.1 : 2.5)); cB.copy(CANH.V(...CANH.vt(l.k, l.s + .6, 2.6), .55)); }
       else { const xa = [4.6, 4.9, 7.6, 8.4][Math.max(0, p.b)], cao = p.b > 1 ? 3.3 : 2.75, r = p.g.rotation.y + xoay; cB.set(Math.sin(r), 0, Math.cos(r)); cA.copy(p.g.position).addScaledVector(cB, -xa); cA.y = cao; cB.multiplyScalar(4.5).add(p.g.position); cB.y = dangChay ? .9 : .1; if (dangChay) xoay *= Math.exp(-dt * 2); } }
     // đổi sang người ở xa: bay vòng lên trên mái rồi hạ xuống, không xuyên qua nhà
@@ -174,6 +189,7 @@
   }
   function nhan() { const n = $('#nhan'), hienn = !!H && toan; n.hidden = !hienn; if (!hienn) return; if (!n.children.length) n.innerHTML = L.KHU.map((k, i) => `<div style="--m:${CANH.MAU_KHU[i]}"><b>${esc(k.ten)}</b>${tr(k.gia)}/căn</div>`).join(''); L.KHU.forEach((k, i) => { const c = CANH.cho(k.o[0]), d = CANH.cho(k.o[k.so - 1]), p = CANH.V(...CANH.vt(c.k, (c.s + d.s) / 2, c.k % 2 ? 11 : c.k ? 6 + (i % 2) * 2.5 : 5 + (i % 2) * 7), 4).project(CANH.cam); n.children[i].style.left = (p.x + 1) / 2 * innerWidth + 'px'; n.children[i].style.top = (1 - p.y) / 2 * innerHeight + 'px'; }); }
 
+  function khoeThu(i, b) { ng[i].bac(b); choKhoe.push(i); return khoeDo(); }
   function manThu(k) { // mở thẳng một màn hình để soi giao diện: ?man=chon|phong|mua|nha|ngo|toan|het
     if (k === 'chon') return chon('may'); if (k === 'phong') return vaoPhong(''); const g = [0, 1, 2].map(i => ({ ten: i ? 'Máy ' + i : 'Hoon', loai: i, may: null })), v = new L.Van(g.map(x => x.ten)); let n = 0;
     const dung = () => k === 'mua' ? v.pha === 'mua' : k === 'het' ? v.pha === 'het' : v.pha === 'cuoi' && v.vong > 8 && v.cua(v.cho).length > 3; while (!dung() && n++ < 9000 && v.pha !== 'het') v.lam(v.cho, MAY.chon(v, 1)); v.suKien.length = 0; vao(g, v.xem()); if (k === 'nha') moNha(); if (k === 'ngo') moNgo(); if (k === 'toan') toan = true;
@@ -183,6 +199,6 @@
     for (const w of tw.slice()) { w.t += d; const x = Math.min(1, w.t / w.d); if (w.ma === ma) w.f(x, d); if (x === 1 || w.ma !== ma) { tw.splice(tw.indexOf(w), 1); w.ma === ma && w.ok(); } }
     document.body.classList.toggle('toan', !!H && toan); { const k = H ? CANH.cho(H.ng[H.luot].o).k : 3; if (k !== AM.k) AM.vung(k); } camera(dt); CANH.cam.updateMatrixWorld(); nhan(); PHO.di(dt); if (!GAME.nghiVe) CANH.ve(dt);
   }
-  const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, camera, datNg, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
+  const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, khoeThu, gocKhoe, camera, datNg, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
   CANH.nap($('#c'), { nhe: Q.has('nhe'), tien: x => { $('#tien').value = x; } }).then(() => { PHO.dung(); moigioi = CANH.ban('moigioi'); moigioi.visible = false; CANH.scene.add(moigioi); taoXx(); $('#tai').hidden = true; $('[data-l=tieng]').textContent = AM.tat ? 'Bật tiếng' : 'Tắt tiếng'; menu(); if (Q.get('phong')) vaoPhong(Q.get('phong').toUpperCase().slice(0, 6)); if (Q.get('man')) manThu(Q.get('man')); requestAnimationFrame(khungHinh); self.XONG = 1; }).catch(e => { console.error(e); $('#taichu').textContent = 'Không dựng được phố. Hãy tải lại trang.'; self.HONG = String(e && e.stack || e); });
 })();

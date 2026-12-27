@@ -107,7 +107,8 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
 - Ba kiểu chơi: đấu máy (3 mức), chung một máy, mời bạn qua link. Rớt mạng thì máy đi hộ, mở lại link về đúng ghế.
 - Nhân vật hiện có (khác danh sách ban đầu vì cần mẫu có xương để lái xe): Anh sinh viên, Chú xe ôm, Chị văn phòng, Anh chủ quán.
 - Bậc tài sản tính theo tài sản so với vốn đầu 1.500 tr: dưới 1,15 lần đi xe đạp, dưới 1,8 xe máy, dưới 3 ô tô, từ 3 xe sang.
-- Chỉ mẫu `ng_nam1` đổi màu áo theo bậc; hai mẫu kia chưa đổi đồ.
+- Cả 4 nhân vật đổi màu áo và quần theo bậc (`DO` trong `game/nguoi.js`); kiểu áo giữ nguyên, chưa có mẫu vest/áo dài.
+- Lên đời lần đầu mỗi bậc: nhân vật xuống đứng cạnh xe mới, camera tự chọn góc không bị che.
 - Môi giới: 4 giọng nữ theo vùng (VieNeu), lời trong `game/loi.js`, thu bằng `tools/thu_giong.py`. Chưa có môi giới nam.
 - Đời phố trong `game/pho.js`: vết ố, cục nóng, cửa sổ, chữ sơn, quán cóc, xe đậu, người qua lại, đồi mít.
-- Chưa làm: vest/áo dài gấm cho bậc đại gia, cảnh lên đời riêng, trả giá, sự kiện vùng.
+- Chưa làm: vest/áo dài gấm cho bậc đại gia, trả giá, sự kiện vùng.

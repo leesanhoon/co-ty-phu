@@ -42,8 +42,8 @@
     if (a.i.length) { const x = new T.Mesh(luoi(a), mDac); x.castShadow = x.receiveShadow = true; cha.add(x); } if (b.i.length) { const x = new T.Mesh(luoi(b), mTrong); x.receiveShadow = true; cha.add(x); }
   }
   // ---------- người qua lại
-  const nguoi = []; let chan = 0;
-  function them(loai, m, duong, toc) { const p = NGUOI.tao(loai, m); p.bac(-1); p.g.traverse(o => { if (o.isMesh) o.castShadow = !duong; }); C.scene.add(p.g); if (duong) { const v = new T.Mesh(new T.CircleGeometry(.34, 20), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false })); v.rotation.x = -Math.PI / 2; v.position.y = .02; p.g.add(v); nguoi.push({ p, duong, toc, t: rd(0, 50) }); } return p; }
+  const nguoi = [], tatCa = []; let chan = 0;
+  function them(loai, m, duong, toc) { const p = NGUOI.tao(loai, m); p.bac(-1); p.g.traverse(o => { if (o.isMesh) o.castShadow = !duong; }); C.scene.add(p.g); tatCa.push(p.g); if (duong) { const v = new T.Mesh(new T.CircleGeometry(.34, 20), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false })); v.rotation.x = -Math.PI / 2; v.position.y = .02; p.g.add(v); nguoi.push({ p, duong, toc, t: rd(0, 50) }); } return p; }
   const vong = (r, chieu) => t => { const a = t / r * chieu; return [V(Math.cos(a) * r, Math.sin(a) * r, HE + .04), Math.atan2(-Math.sin(a) * chieu, -Math.cos(a) * chieu)]; };
   function quaLai(k, s, d1, d2) { const A = V(...vt(k, s, d1), HE), B = V(...vt(k, s, d2), HE), D = A.distanceTo(B), h = Math.atan2(B.x - A.x, B.z - A.z); return t => { const q = t % (2 * D), di = q < D, x = di ? q : 2 * D - q, xoay = Math.min(1, (di ? q : q - D) / .5); return [A.clone().lerp(B, x / D), h + (di ? Math.PI * (1 + xoay) : Math.PI * xoay)]; }; }
 
@@ -66,5 +66,6 @@
     di(.01, true); C.R3.shadowMap.needsUpdate = true;
   }
   function di(dt, het) { chan++; nguoi.forEach((n, i) => { n.t += dt * n.toc; n.no = (n.no || 0) + dt; const [p, r] = n.duong(n.t); n.p.g.position.copy(p); n.p.g.rotation.y = r; if (het || (chan + i) % 2 === 0 && p.distanceToSquared(C.cam.position) < 1600) { n.p.buoc(n.no, n.toc); n.no = 0; } }); }
-  self.PHO = { dung, di };
+  const an = (p, r) => tatCa.forEach(g => { g.visible = !p || g.position.distanceTo(p) > r; }); // tạm ẩn người qua đường đứng gần p
+  self.PHO = { dung, di, an };
 })();
