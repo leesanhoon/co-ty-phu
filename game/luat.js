@@ -32,7 +32,7 @@
     thue(o, tang = this.nha[o].tang) { const n = this.nha[o], g = BAN[o].gia * this.c.thue; if (n.cam) return 0; return Math.round(g * (tang ? this.c.tang[tang] : n.chu >= 0 && this.tron(BAN[o].khu, n.chu) ? this.c.tron : 1) * this.sot()); }
     giaTri(o) { const n = this.nha[o], g = BAN[o].gia; return (n.cam ? g - this.tienCam(o) : g) + n.tang * this.giaXay(o); }
     taiSan(i) { return this.ng[i].tien + this.cua(i).reduce((s, o) => s + this.giaTri(o), 0); }
-    bac(i) { const t = this.taiSan(i) / this.c.von; return t < .8 ? 0 : t < 1.5 ? 1 : t < 2.8 ? 2 : 3; } // xe đạp, xe máy, ô tô, xe sang
+    bac(i) { const t = this.taiSan(i) / this.c.von; return t < 1.15 ? 0 : t < 1.8 ? 1 : t < 3 ? 2 : 3; } // xe đạp, xe máy, ô tô, xe sang
     giauNhat() { return this.con.reduce((a, p) => this.taiSan(p.i) > this.taiSan(a.i) ? p : a).i; }
     tienCam(o) { return Math.round(BAN[o].gia * this.c.cam); }
     tienChuoc(o) { return Math.round(this.tienCam(o) * (1 + this.c.laiCam)); }

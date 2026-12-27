@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Thử người và xe</title><link rel="stylesheet" href="fonts/fonts.css"><style>body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script src="vendor/three.js"></script><script src="luat.js"></script><script src="canh.js"></script><script src="nguoi.js"></script>
+<script>CANH.nap(document.getElementById('c'),{nhe:true}).then(()=>{
+const T=THREE,S=new T.Scene();S.background=new T.Color('#9fb0bd');S.environment=CANH.scene.environment;const l=new T.DirectionalLight('#fff',2.5);l.position.set(4,6,3);S.add(l);
+window.P=[];for(let i=0;i<3;i++)for(let b=-1;b<4;b++){const p=NGUOI.tao(i,['#e8590c','#1c7ed6','#2f9e44'][i]);p.bac(b);p.g.position.set(i*40,0,(b+1)*40);S.add(p.g);p.buoc(.35,b<0?1:1);P.push([i,b,p])}
+window.CHUP=(goc,phongto)=>{const R=CANH.R3,w=innerWidth/5,h=innerHeight/3;R.setScissorTest(true);R.shadowMap.enabled=false;for(const[i,b,p]of P){const r=(b>1?2.6:1.15)*phongto,c=new T.OrthographicCamera(-r*w/h,r*w/h,r,-r,.1,60),o=p.g.position,y=b>1?.8:.9;c.position.set(o.x+Math.sin(goc)*10,y+(goc==Math.PI/2?0:2.5),o.z+Math.cos(goc)*10);c.lookAt(o.x,y,o.z);const x=(b+1)*w,yy=(2-i)*h;R.setViewport(x,yy,w,h);R.setScissor(x,yy,w,h);R.render(S,c)}};
+window.XONG=1}).catch(e=>{window.HONG=String(e&&e.stack||e)})</script>
