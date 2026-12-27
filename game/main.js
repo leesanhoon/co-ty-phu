@@ -119,7 +119,7 @@
   }
   function menu() {
     ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); const cuMang = mang; mang = null; cuMang && cuMang.dong(); H = null; $('#hud').hidden = true; const m = $('#menu'); m.hidden = false; let cu = null; try { cu = JSON.parse(localStorage.getItem('ctp-van')); } catch (e) { }
-    m.innerHTML = `<h1>Cờ Tỷ Phú Phố Việt</h1><p>Đi dọc con phố từ miền Tây ra Hà Nội, mua nhà, xây tầng. Ai còn lại cuối cùng thì thắng.</p><div class="doc">${cu ? '<button class="c" data-m="tiep">Chơi tiếp ván dở</button>' : ''}<button${cu ? '' : ' class="c"'} data-m="may">Đấu máy</button><button data-m="chung">Chơi chung một máy</button><button data-m="ban">Mời bạn qua link</button></div>`;
+    m.innerHTML = `<h1>Cờ Tỷ Phú Phố Việt</h1><p>Đi dọc con phố từ miền Tây ra Hà Nội, mua nhà, xây tầng. Ai còn lại cuối cùng thì thắng.</p><div class="doc">${cu ? '<button class="c" data-m="tiep">Chơi tiếp ván dở</button>' : ''}<button${cu ? '' : ' class="c"'} data-m="may">Đấu máy</button><button data-m="chung">Chơi chung một máy</button><button data-m="ban">Mời bạn qua link</button></div><p class="nguon"><a href="nguon.html">Nguồn hình</a></p>`;
     m.onclick = e => { const k = e.target.dataset.m; if (k === 'tiep') vao(cu.ghe, cu.s); else if (k === 'ban') vaoPhong(''); else if (k) chon(k); };
   }
   function chon(k) {
@@ -168,11 +168,15 @@
   }
   function nhan() { const n = $('#nhan'), hienn = !!H && toan; n.hidden = !hienn; if (!hienn) return; if (!n.children.length) n.innerHTML = L.KHU.map((k, i) => `<div style="--m:${CANH.MAU_KHU[i]}"><b>${esc(k.ten)}</b>${tr(k.gia)}/căn</div>`).join(''); L.KHU.forEach((k, i) => { const c = CANH.cho(k.o[0]), d = CANH.cho(k.o[k.so - 1]), p = CANH.V(...CANH.vt(c.k, (c.s + d.s) / 2, c.k % 2 ? 11 : c.k ? 6 + (i % 2) * 2.5 : 5 + (i % 2) * 7), 4).project(CANH.cam); n.children[i].style.left = (p.x + 1) / 2 * innerWidth + 'px'; n.children[i].style.top = (1 - p.y) / 2 * innerHeight + 'px'; }); }
 
+  function manThu(k) { // mở thẳng một màn hình để soi giao diện: ?man=chon|phong|mua|nha|ngo|toan|het
+    if (k === 'chon') return chon('may'); if (k === 'phong') return vaoPhong(''); const g = [0, 1, 2].map(i => ({ ten: i ? 'Máy ' + i : 'Hoon', loai: i, may: null })), v = new L.Van(g.map(x => x.ten)); let n = 0;
+    const dung = () => k === 'mua' ? v.pha === 'mua' : k === 'het' ? v.pha === 'het' : v.pha === 'cuoi' && v.vong > 8 && v.cua(v.cho).length > 3; while (!dung() && n++ < 9000 && v.pha !== 'het') v.lam(v.cho, MAY.chon(v, 1)); v.suKien.length = 0; vao(g, v.xem()); if (k === 'nha') moNha(); if (k === 'ngo') moNgo(); if (k === 'toan') toan = true;
+  }
   let truoc = 0; function khungHinh(t) {
     requestAnimationFrame(khungHinh); const dt = Math.min(.1, (t - truoc) / 1000 || 0); truoc = t; const d = dt * NHANH;
     for (const w of tw.slice()) { w.t += d; const x = Math.min(1, w.t / w.d); if (w.ma === ma) w.f(x, d); if (x === 1 || w.ma !== ma) { tw.splice(tw.indexOf(w), 1); w.ma === ma && w.ok(); } }
     document.body.classList.toggle('toan', !!H && toan); camera(dt); CANH.cam.updateMatrixWorld(); nhan(); if (!GAME.nghiVe) CANH.ve(dt);
   }
   const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
-  CANH.nap($('#c'), { nhe: Q.has('nhe'), tien: x => { $('#tien').value = x; } }).then(() => { moigioi = CANH.ban('moigioi'); moigioi.visible = false; CANH.scene.add(moigioi); taoXx(); $('#tai').hidden = true; menu(); if (Q.get('phong')) vaoPhong(Q.get('phong').toUpperCase().slice(0, 6)); requestAnimationFrame(khungHinh); self.XONG = 1; }).catch(e => { console.error(e); $('#taichu').textContent = 'Không dựng được phố. Hãy tải lại trang.'; self.HONG = String(e && e.stack || e); });
+  CANH.nap($('#c'), { nhe: Q.has('nhe'), tien: x => { $('#tien').value = x; } }).then(() => { moigioi = CANH.ban('moigioi'); moigioi.visible = false; CANH.scene.add(moigioi); taoXx(); $('#tai').hidden = true; menu(); if (Q.get('phong')) vaoPhong(Q.get('phong').toUpperCase().slice(0, 6)); if (Q.get('man')) manThu(Q.get('man')); requestAnimationFrame(khungHinh); self.XONG = 1; }).catch(e => { console.error(e); $('#taichu').textContent = 'Không dựng được phố. Hãy tải lại trang.'; self.HONG = String(e && e.stack || e); });
 })();
