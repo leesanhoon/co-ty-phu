@@ -4,7 +4,7 @@
 - Luật: tung 2 xúc xắc, đi vòng quanh bàn, mua phố, xây nhà, thu tiền thuê. Chỉ ván đầy đủ, chơi tới khi còn 1 người.
 - Chơi giống Đánh Cờ: đấu với máy, chung một máy, mời bạn qua link. 2-4 người.
 - Cảnh: Xuyên Việt, mỗi cạnh một vùng, đi từ Nam ra Bắc: miền Tây, Sài Gòn, miền Trung, Hà Nội.
-- Quân đi: chọn được cả hai loại. Xe và đồ vật (xe máy, xích lô, xe bánh mì, gánh hàng rong); nhân vật (cô áo dài, chú xe ôm, bà bán hàng, anh doanh nhân).
+- Quân đi: chỉ chọn nhân vật (cô áo dài, chú xe ôm, bà bán hàng, anh doanh nhân); xe đổi theo tài sản.
 - Thiết bị: chỉ máy tính, ưu tiên hình đẹp.
 
 ## Quy trình (Hoon chốt 27/12/2026: xem mockup trước, làm chỉn chu theo từng cổng như hãng lớn)
@@ -90,3 +90,14 @@ Hoon: "cứ bám sát theo giá thực tế và cơ chế của game". Đơn v�
 - Hoon chốt 28/12/2026: mỗi vùng một biểu tượng phía sau dãy nhà: chợ nổi (miền Tây), Landmark 81 (Sài Gòn), Chùa Cầu (miền Trung), Tháp Rùa (Hà Nội).
 - Hoon chốt 28/12/2026: giữa vòng là hồ và công viên chung, có thuyền, hàng rong, người đi dạo. Người giàu nhất được dựng tượng vàng giữa hồ; đổi người dẫn đầu thì đổi tượng.
 - Nhà cửa làm theo ảnh phố thật từng vùng, vẫn phải chạy mượt trên trình duyệt. Biển hiệu dùng tên tự đặt, không dùng thương hiệu thật.
+
+## Luật bản chơi thô (cổng 3, 28/12/2026)
+- Mã: `game/luat.js` (luật), `game/may.js` (máy chơi), kiểm bằng `node tools/tu-choi.cjs 1000`.
+- Vốn 1.500 tr, qua Xuất phát nhận 200 tr. Tung đôi được đi thêm, ba lần đôi liền thì kẹt xe.
+- 4 góc: Xuất phát, Kẹt xe (ghé qua không sao), Quán cóc (nghỉ chân), Thổi còi (tới Kẹt xe).
+- Không mua thì đấu giá. Trọn khu: thuê gấp đôi, xây tối đa 4 tầng, thuê x4, x9, x16, x22 so với gốc.
+- Sốt đất: sau vòng 15, cứ 3 vòng tiền thuê tăng thêm 25% mức gốc, để ván không kéo dài.
+- Được ngỏ mua hoặc đổi căn với người khác, tối đa 2 lần mỗi lượt.
+
+## Cách làm từ đêm 28/12/2026
+Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp không hỏi; các chi tiết nhỏ tự chốt và ghi lại để Hoon sửa sau.
