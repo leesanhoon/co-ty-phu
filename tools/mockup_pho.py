@@ -46,7 +46,9 @@ I, E, X = NUA - DUONG, NUA + DUONG, NUA + 13
 hop(C, (400, 400, .2), (0, 200 - X, -.12), co_); hop(C, (2 * E, 2 * E, .2), (0, 0, -.1), nhua); hop(C, (2 * I, 2 * I, .3), (0, 0, HE - .15), he, vat=.03)
 for s in (-1, 1): hop(C, (2 * X, X - E, .3), (0, s * (X + E) / 2, HE - .15), he, vat=.03); hop(C, (X - E, 2 * E, .3), (s * (X + E) / 2, 0, HE - .152), he, vat=.03)
 hop(C, (400, 90, .1), (0, -X - 45, -.5), nuoc); hop(C, (2 * X, .5, .9), (0, -X, -.25), san, vat=.05)
-hop(C, (16, 16, .1), (0, 0, HE - .02), co_); tru(C, 6.6, .3, (0, 0, HE - .08), san, canh=80); tru(C, 6.2, .3, (0, 0, HE - .07), nuoc, canh=80); tru(C, 2.6, .4, (0, 0, HE - .05), co_, canh=40); dat('thaprua', 0, 0, HE + .14, 25, 1.05)
+hop(C, (16, 16, .1), (0, 0, HE - .02), co_); tru(C, 6.6, .3, (0, 0, HE - .08), san, canh=80); tru(C, 6.2, .3, (0, 0, HE - .07), nuoc, canh=80); tru(C, 2.6, .4, (0, 0, HE - .05), co_, canh=40); None
+if os.environ.get('GIUA') == 'lm81': nap('lm81', 'cf68d0', 'z', float(os.environ.get('CAO', 17))); dat('lm81', 0, 0, HE + .14, 0, 1)
+else: dat('thaprua', 0, 0, HE + .14, 25, 1.05)
 
 # ---------- chữ, biển số, vạch ô
 def chu(s, vtri, xoay, co, m, day_=.004):
