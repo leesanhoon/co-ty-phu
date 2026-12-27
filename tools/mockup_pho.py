@@ -34,7 +34,7 @@ nha_ha('mt1', 2.7, 1.8, .35, 3.6, mt('mt1', (.5, .95, .9)), ngoi, xanhgo, False)
 DAY = {0: (['mt2', 'mt1', 'mt2', 'mt1', 'nhasan', 'mt2', 'mt1'], ['mt1', 'mt2', 'mt1', 'mt2']), 1: (['sg1', 'sg4', 'sg2', 'sg3', 'sg1', 'sg2', 'sg4'], ['sg3', 'sg1', 'sg4', 'sg2']),
        2: (['ha1', 'ha2', 'ha3', 'ha1', 'ha2', 'ha3', 'ha1'], ['ha2', 'ha1', 'ha3', 'ha2']), 3: (['pc1', 'hn3', 'pc2', 'pc4', 'hn1', 'pc3', 'hn2'], ['pc3', 'pc4', 'pc1', 'pc2'])}
 KHU = {0: (('DÃY TRỌ THẦY BA GÀ', 2), ('TRẠI RẮN MIỆT VƯỜN', 2), ('NHÀ VƯỜN BÔ LÃO', 3)), 1: (('HẺM BÁNH MÌ PÍU', 2), ('PHÒNG THU CẢM CÚM', 2), ('BIỆT THỰ MÊ XE', 3)),
-       2: (('ĐỒI MÍT ƯỚT', 3), ('TRẠI THỢ RỪNG', 4)), 3: (('HẦM BOM XỊT', 2), ('XÓM NHÍM GÁY', 2), ('KHU PHỐ AN LIỂNG', 3))}
+       2: (('ĐỒI MÍT ƯỚT', 3), ('XÓM 10 CÚP', 4)), 3: (('HẦM BOM XỊT', 2), ('XÓM NHÍM GÁY', 2), ('KHU PHỐ AN LIỂNG', 3))}
 QUANH = {0: ('VÉ SỐ', 'QUÁN NHẬU'), 1: ('CƠM TẤM', 'CẦM ĐỒ'), 2: ('THẦY BÓI', 'XE ÔM'), 3: ('NET CỎ', 'XIÊN BẨN')}
 THAN = {'pc': 2.0, 'ha': 1.6, 'mt': 1.8}                                             # nửa chiều sâu thân nhà (không tính mái hiên)
 

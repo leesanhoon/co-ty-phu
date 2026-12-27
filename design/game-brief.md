@@ -40,7 +40,7 @@ Tên khu và cách chia căn là đề xuất, Hoon chưa duyệt từng tên. 1
 | Sài Gòn | Phòng Thu Cảm Cúm | ViruSs | 2 | làm nhạc; quê Hà Nội |
 | Sài Gòn | Biệt Thự Mê Xe | Xemesis | 3 | sống ở TP.HCM, nhà kinh doanh xe máy |
 | Miền Trung | Đồi Mít Ướt | MisThy | 3 | quê Đà Lạt |
-| Miền Trung | Trại Thợ Rừng | Levi | 4 | cựu tuyển thủ đi rừng; CHƯA tìm được quê, xếp theo nghề |
+| Miền Trung | Xóm 10 Cúp | Levi | 4 | 10 chức vô địch VCS, cựu tuyển thủ đi rừng; CHƯA tìm được quê. Hoon chọn tên 28/12/2026. Cảnh: cổng có dãy 10 cúp vàng tự thiết kế, không dùng logo giải hay đội |
 | Hà Nội | Hầm Bom Xịt | Bomman | 2 | quê Hà Nội, biệt danh Người Mìn |
 | Hà Nội | Xóm Nhím Gáy | Nhism | 2 | quê Hà Nội, báo gọi là "gáy siêu khét" |
 | Hà Nội | Khu phố An Liểng | Độ Mixi | 3 | sống ở Hà Nội, quê Cao Bằng |
@@ -66,7 +66,7 @@ Hoon: "cứ bám sát theo giá thực tế và cơ chế của game". Đơn v�
 | Sài Gòn | Phòng Thu Cảm Cúm | 2 | 320 | 26 |
 | Sài Gòn | Biệt Thự Mê Xe | 3 | 260 | 21 |
 | Miền Trung | Đồi Mít Ướt | 3 | 160 | 13 |
-| Miền Trung | Trại Thợ Rừng | 4 | 200 | 16 |
+| Miền Trung | Xóm 10 Cúp | 4 | 200 | 16 |
 | Hà Nội | Hầm Bom Xịt | 2 | 220 | 18 |
 | Hà Nội | Xóm Nhím Gáy | 2 | 320 | 26 |
 | Hà Nội | Khu phố An Liểng | 3 | 260 | 21 |
