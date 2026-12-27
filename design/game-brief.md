@@ -22,7 +22,7 @@ Chưa qua cổng trước thì không làm cổng sau.
 
 ## Ý tưởng chính, Hoon chốt lại 27/12/2026 (thay cho bàn cờ có ô vuông ở mockup 1)
 - Con phố là bàn cờ. Quân đi trên mặt đường, dãy NGOÀI là nhà mua được, gắn biển số 1-28. Dãy TRONG vẫn là nhà nhưng không bán: hàng quán có chức năng và nhà dân làm cảnh (thay cho bản chẵn/lẻ hai bên, Hoon chỉnh 28/12/2026).
-- Đường khép vòng: miền Tây, Sài Gòn, miền Trung, Hà Nội, về xuất phát. Giá: miền Tây rẻ nhất, miền Trung ở giữa, Sài Gòn và Hà Nội bằng nhau.
+- Đường khép vòng: miền Tây, Sài Gòn, miền Trung, Hà Nội, về xuất phát. Giá theo mặt bằng nhà đất thật, xem "Bảng giá".
 - Camera theo sau quân, hơi cao, nhìn dọc phố; có nút xem toàn tuyến từ trên cao.
 - Dừng ở căn chưa có chủ: một môi giới đứng trước nhà bước ra chào, nói tên nhà, giá, tiền thuê; người chơi chọn mua hay không.
 - Mua xong nhà mang màu/cờ của chủ; người khác dừng phải trả tiền thuê. Nâng cấp thì chính căn nhà cao và đẹp lên.
@@ -48,8 +48,31 @@ Tên khu và cách chia căn là đề xuất, Hoon chưa duyệt từng tên. 1
 - Đã bỏ theo ý Hoon: Ốc, Hoàng Luân (gồm cả thẻ Pháp sư Pe Lu).
 - Chỉ đùa về nghề, món ăn, câu cửa miệng. Không đụng đời tư, không dùng mặt, giọng, địa chỉ thật.
 - Hoon chốt 28/12/2026: ĐĂNG CÔNG KHAI, nên trong game chỉ dùng tên nhại; cột "Người" chỉ để nội bộ, không đưa vào game.
-- Hoon chốt 28/12/2026: Hà Nội và Sài Gòn đắt ngang nhau, khu An Liểng không được đắt nhất (tránh kiểu nịnh). Đề xuất: cả 14 căn hai vùng này cùng giá 300 tr, cùng tiền thuê 28 tr. Môi giới không tâng bốc khu nào.
+- Hoon chốt 28/12/2026: Hà Nội và Sài Gòn đắt ngang nhau, khu An Liểng không được đắt nhất (tránh kiểu nịnh). Sau đó Hoon chốt: bám giá thực tế và cơ chế của game, nên bỏ ý 14 căn đồng giá; xem "Bảng giá". Môi giới không tâng bốc khu nào.
 
 ## 40 điểm dừng (đề xuất)
 28 căn nhà, 8 hàng quán ở dãy trong (mỗi vùng 2), 4 góc đường.
 Hàng quán để chọn: đại lý vé số (Lộc trời), thầy bói (Khí vận), tiệm cầm đồ, quán nhậu, bến xe ôm, phường (thuế, phạt), net cỏ, xiên bẩn, trạm donate, cơm tấm ba ông chủ.
+
+## Bảng giá (đề xuất 28/12/2026, sẽ chỉnh sau khi máy tự chơi ở cổng 3)
+Hoon: "cứ bám sát theo giá thực tế và cơ chế của game". Đơn vị: triệu, tiền trong game.
+
+| Vùng | Khu | Căn | Giá mỗi căn | Tiền thuê gốc (8%) |
+|---|---|---|---|---|
+| Miền Tây | Dãy trọ Thầy Ba Gà | 2 | 80 | 6 |
+| Miền Tây | Trại Rắn Miệt Vườn | 2 | 60 | 5 |
+| Miền Tây | Nhà Vườn Bô Lão | 3 | 100 | 8 |
+| Sài Gòn | Hẻm Bánh Mì Píu | 2 | 220 | 18 |
+| Sài Gòn | Phòng Thu Cảm Cúm | 2 | 320 | 26 |
+| Sài Gòn | Biệt Thự Mê Xe | 3 | 260 | 21 |
+| Miền Trung | Đồi Mít Ướt | 3 | 160 | 13 |
+| Miền Trung | Trại Thợ Rừng | 4 | 200 | 16 |
+| Hà Nội | Hầm Bom Xịt | 2 | 220 | 18 |
+| Hà Nội | Xóm Nhím Gáy | 2 | 320 | 26 |
+| Hà Nội | Khu phố An Liểng | 3 | 260 | 21 |
+
+- Căn cứ thật, giá rao nhà mặt phố trung bình (Batdongsan.com.vn 2026): Hà Nội 202 tr/m2 (quý 2), TP.HCM 200 (quý 3), Đà Nẵng 137 (quý 3).
+- Giá đất ở cao nhất theo bảng giá nhà nước 2026: Hà Nội 702,2; TP.HCM 687,2; Đà Nẵng 341; Đồng Tháp 129,6 (Mỹ Tho); Long An cũ 70,2 tr/m2.
+- Tỷ lệ trong game: Hà Nội = Sài Gòn; miền Trung khoảng 69% (Đà Nẵng thật khoảng 68%). Miền Tây được nâng lên khoảng 31%, thật thấp hơn, để tiền thuê còn đáng kể.
+- Bậc giá giữa các khu trong cùng vùng là chọn cho game, không phải giá thật của từng khu. Chưa tra giá Đà Lạt, Sa Đéc, Cao Lãnh.
+- Cơ chế: có trọn khu thì tiền thuê gấp đôi và được xây thêm tầng; mỗi tầng thuê tăng.
