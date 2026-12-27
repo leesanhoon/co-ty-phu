@@ -1,0 +1,4 @@
+asset/
+.venv/
+node_modules/
+.secrets/

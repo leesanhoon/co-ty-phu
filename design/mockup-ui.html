@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Cờ Tỷ Phú - mockup màn chơi</title>
+<link rel="stylesheet" href="../../danh-co/game/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:"Be Vietnam Pro",sans-serif;color:#34241a;background:#222}
+#nen{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+.the{position:absolute;background:#f6ecd6;border:2px solid #96764e;border-radius:10px;box-shadow:0 6px 18px rgba(30,15,5,.4)}
+.ng{width:310px;height:104px;padding:14px 18px 14px 96px}
+.ng i{position:absolute;left:16px;top:18px;width:64px;height:64px;border-radius:50%;background:var(--m);color:#fff;font:800 28px/64px "Be Vietnam Pro";text-align:center}
+.ng b{display:block;font-size:20px;font-weight:600;line-height:28px}
+.ng strong{display:block;font-size:28px;font-weight:800;line-height:38px;font-variant-numeric:tabular-nums}
+.luot{background:#7c1f1a;border-color:#f0c04a;color:#fff3d8}
+.mua{left:50%;bottom:28px;transform:translateX(-50%);width:760px;height:150px;padding:20px 24px 20px 48px;display:flex;align-items:center;gap:20px;overflow:hidden}
+.mua::before{content:"";position:absolute;left:0;top:0;bottom:0;width:24px;background:#2b7fb8}
+.mua div{flex:1}.mua h2{font-size:30px;font-weight:800;line-height:38px}.mua p{font-size:19px;line-height:28px}
+button{font:800 22px "Be Vietnam Pro";height:64px;padding:0 26px;border-radius:8px;border:2px solid #96764e;background:#fffaf0;color:#34241a;white-space:nowrap}
+button.c{background:#b8291f;border-color:#7c1f1a;color:#fff}
+.nut{right:28px;bottom:28px;display:flex;gap:12px;position:absolute}
+</style>
+<img id="nen" alt="">
+<div class="the ng luot" style="left:28px;top:28px;--m:#d9782d"><i>H</i><b>Hoon</b><strong>1.180 tr</strong></div>
+<div class="the ng" style="right:28px;top:28px;--m:#2b7fb8"><i>L</i><b>Lan</b><strong>940 tr</strong></div>
+<div class="the ng" style="left:28px;bottom:28px;--m:#2f8f5b"><i>M</i><b>Máy 1</b><strong>1.325 tr</strong></div>
+<div class="the ng" style="right:28px;bottom:28px;--m:#7a4fa3"><i>T</i><b>Máy 2</b><strong>760 tr</strong></div>
+<div class="the mua"><div><h2>Lê Lợi, Sài Gòn</h2><p>Chưa có chủ. Giá 320 triệu.</p></div><button>Bỏ qua</button><button class="c">Mua 320 tr</button></div>
+<script>document.getElementById('nen').src=new URLSearchParams(location.search).get('nen')||'../asset/mk/toan4.png'</script>
+</html>
