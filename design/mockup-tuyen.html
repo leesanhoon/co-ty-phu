@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Cờ Tỷ Phú - xem toàn tuyến</title>
+<link rel="stylesheet" href="../../danh-co/game/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:"Be Vietnam Pro",sans-serif;color:#34241a;background:#222}
+#nen{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+.n{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.so{width:44px;height:44px;border-radius:50%;background:var(--m,#0f3f8c);border:3px solid #fff;color:#fff;font:800 20px/38px "Be Vietnam Pro";box-shadow:0 2px 5px rgba(20,10,0,.5)}
+.khu{background:var(--m);color:#fff;border:2px solid #f0c04a;border-radius:8px;padding:6px 12px;font-weight:800;font-size:19px;line-height:25px;box-shadow:0 3px 8px rgba(20,10,0,.45)}
+.khu span{display:block;font-size:18px;font-weight:600}
+.quan{background:#fff3d8;border:2px solid #96764e;border-radius:6px;padding:3px 9px;font-weight:700;font-size:17px;line-height:23px}
+</style>
+<img id="nen" alt="">
+<script>
+const nen=new URLSearchParams(location.search).get('nen'),MAU={H:'#b35a14',L:'#1f6d9f',M:'#267549',T:'#7a4fa3'};
+const GIA={'DÃY TRỌ THẦY BA GÀ':80,'TRẠI RẮN MIỆT VƯỜN':60,'NHÀ VƯỜN BÔ LÃO':100,'HẺM BÁNH MÌ PÍU':220,'PHÒNG THU CẢM CÚM':320,'BIỆT THỰ MÊ XE':260,'ĐỒI MÍT ƯỚT':160,'XÓM 10 CÚP':200,'HẦM BOM XỊT':220,'XÓM NHÍM GÁY':320,'KHU PHỐ AN LIỂNG':260};
+function nhan(lop,x,y,chu,mau,phu){const e=document.createElement('div');e.className='n '+lop;e.style.left=x*1920+'px';e.style.top=(1-y)*1080+'px';if(mau)e.style.setProperty('--m',mau);e.textContent=chu;if(phu){const s=document.createElement('span');s.textContent=phu;e.append(s)}document.body.append(e)}
+const s=document.createElement('script');s.src=nen.replace(/[^/]+$/,'diem.js');
+s.onload=()=>{for(const [t,x,y] of DIEM.quan)nhan('quan',x,y,t);
+const VT={};for(const [so,chu,x,y0] of DIEM.nha){const y=so>14&&so<22?y0-.055:y0;VT[so]=[x,y];nhan('so',x,y,so,MAU[chu])}
+let dau=1;const SL=[2,2,3,2,2,3,3,4,2,2,3];
+DIEM.khu.forEach(([t,k,m],i)=>{const c=[];for(let j=0;j<SL[i];j++)c.push(VT[dau++]);
+const xs=c.map(q=>q[0]),tb=v=>v.reduce((a,b)=>a+b)/v.length;let x=tb(xs),y=tb(c.map(q=>q[1]));
+if(k==0){y=.045;if(i==0)x+=.018;if(i==1)x-=.012}if(k==2)y=.955;if(k==1)x=Math.min(...xs)-.018;if(k==3)x=Math.max(...xs)+.018;
+nhan('khu',x,y,t,`rgb(${m})`,GIA[t]+' tr mỗi căn');
+const e=document.body.lastChild;if(k==1)e.style.transform='translate(-100%,-50%)';if(k==3)e.style.transform='translate(0,-50%)'});
+document.getElementById('nen').src=nen};
+document.head.append(s);
+</script></html>

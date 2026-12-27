@@ -75,11 +75,20 @@ def cong(k, s, ten, m):
     x, y = vt(k, s, 0); hop(C, (6.74, .2, .16), (x, y, HE + 4.6), vangk, (0, 0, th), .02); hop(C, (6.74, .24, .8), (x, y, HE + 5.08), m, (0, 0, th), .03); hop(C, (6.9, .5, .1), (x, y, HE + 5.53), ngoi, (0, 0, th), .02)
     co = min(.56, 6.2 / (.66 * len(ten)))
     for d, xo in ((-1, 0), (1, 180)): chu(ten, Vector((x, y, HE + 5.08)) + tay * d * .125, (R(90), 0, th + R(xo)), co, vangk)
+kimv = vl('kimvang', (1, .62, .12), .22, 1)
+def cup(x, y, z, th, c=1):
+    hop(C, (.34 * c, .34 * c, .14 * c), (x, y, z + .07 * c), den_, (0, 0, th), .015); tru(C, .05 * c, .2 * c, (x, y, z + .24 * c), kimv, canh=20)
+    tru(C, .08 * c, .36 * c, (x, y, z + .5 * c), kimv, r2=.21 * c, canh=28); tru(C, .23 * c, .04 * c, (x, y, z + .69 * c), kimv, canh=28)
+    for b in (-1, 1):
+        d = [(b * (.17 + .13 * math.sin(math.pi * i / 8)) * c, (.36 + .28 * i / 8) * c) for i in range(9)]
+        day(C, [(x + u * math.cos(th), y + u * math.sin(th), z + h) for u, h in d], .022 * c, kimv)
 dem = 0
 for k in range(4):
     i = 0
     for ten, n in KHU[k]:
         cong(k, -12.6 + 3.6 * i + (-.2 if i == 0 else 0), ten, MAUKHU[dem])
+        if 'CÚP' in ten:
+            for j in range(10): cup(*vt(k, -12.6 + 3.6 * i, -2.97 + .66 * j), HE + 5.58, R(goc_di(k)), 1.15)
         for j in range(i, i + n):
             so = k * 7 + j + 1; s = o_so(so)[1]; chu_nha = SOHUU.get(so); q, mep, cao = dat_nha(DAY[k][0][j], k, s, 1); qr = R(q); th = R(goc_di(k)); tay = Vector((U[k][0], U[k][1], 0))
             x, y = vt(k, s, mep); f = Vector((math.sin(qr), -math.cos(qr), 0))
@@ -94,7 +103,7 @@ for k in range(4):
         if j not in (0, 3): continue
         t = QUANH[k][j // 3]; qr = R(q); f = Vector((math.sin(qr), -math.cos(qr), 0)); th = R(goc_di(k)); tay = Vector((U[k][0], U[k][1], 0)); m = VUNG[(k + j) % 4]
         x, y = vt(k, s, -(mep - .12)); hop(C, (3.0, .08, .72), (x, y, cao + .3), m, (0, 0, qr), .02); chu(t, Vector((x, y, cao + .3)) + f * .05, (R(90), 0, qr), min(.5, 2.7 / (.68 * len(t))), trg)
-        x, y = vt(k, s - 1.45, -(NHA - .9)); hop(C, (1.5, .08, .62), (x, y, 3.6), m, (0, 0, th), .02); chu(t, Vector((x, y, 3.6)) - tay * .05, (R(90), 0, th), min(.36, 1.35 / (.68 * len(t))), trg)
+        x, y = vt(k, s - .6, -(NHA - .9)); hop(C, (1.5, .08, .62), (x, y, 3.6), m, (0, 0, th), .02); chu(t, Vector((x, y, 3.6)) - tay * .05, (R(90), 0, th), min(.36, 1.35 / (.68 * len(t))), trg)
         o_dung(k, s, -1, None, vangk, t, min(.5, 2.0 / (.68 * len(t))))
 for k, (t, p) in enumerate((('XUẤT PHÁT', 'nhận 200 tr'), ('KẸT XE', 'ghé qua'), ('QUÁN CÓC', 'nghỉ chân'), ('THỔI CÒI', 'tới Kẹt xe'))):
     x, y = vt(k, -NUA, 0); th = R(goc_di(k)); hop(C, (5.4, 5.4, .012), (x, y, .004), trg, (0, 0, th)); hop(C, (5.1, 5.1, .014), (x, y, .006), do_ if k == 0 else den_nhua, (0, 0, th)); tay = Vector((U[k][0], U[k][1], 0))
@@ -121,12 +130,12 @@ for k in (1, 3):
         for s in ss: dat('cot', *vt(k, s, ben * 3.75), HE, 0, 1.35)
         for a, b in zip(ss, ss[1:]):
             for q in range(5): d = ben * 3.75 + (q - 2) * .26; z = 6.85 - (q % 2) * .35; day(C, vong((*vt(k, a, d), z), (*vt(k, b, d), z), .35 + q * .07), .014, dd)
-for k, s, ben, t, c in ((3, -3.4, -1, 'du', 1), (3, 1.8, -1, 'xoi', 1), (3, 8.6, -1, 'rau', .55), (3, -9.0, 1, 'vespa', 1.7), (1, -1.8, -1, 'xenuoc', 1), (1, 3.4, -1, 'du', 1), (0, 3.4, -1, 'du', 1)): dat(t, *vt(k, s, ben * 3.75), HE, quay(k, ben), c)
+for k, s, ben, t, c in ((3, -3.4, -1, 'du', 1), (3, 5.9, -1, 'xoi', 1), (3, 8.6, -1, 'rau', .55), (3, -9.0, 1, 'vespa', 1.7), (1, -1.8, -1, 'xenuoc', 1), (1, 3.4, -1, 'du', 1), (0, 3.4, -1, 'du', 1)): dat(t, *vt(k, s, ben * 3.75), HE, quay(k, ben), c)
 for k, s in ((3, -3.4), (1, 3.4), (0, 3.4)):
     for i in range(4): x, y = vt(k, s, -3.75); dat('ghenhua', x + .55 * math.cos(i * 1.57 + .5), y + .55 * math.sin(i * 1.57 + .5), HE, i * 40)
 dat('q_banhmi', *vt(1, -9.0, 3.6), HE, quay(1, 1)); dat('q_ganh', *vt(3, 10.6, -3.7), HE, 60)
 for k in (2,):                                                                       # đèn lồng ngang phố Hội An
-    for s in (-9.9, -6.3, -2.7, .9, 4.5, 8.1):
+    for s in (-9.9, .9, 4.5, 8.1):
         p = vong((*vt(k, s, 4.6), 4.3), (*vt(k, s, -4.6), 4.3), .6, 10); day(C, p, .015, dd)
         for j, q in enumerate(p[1:-1]): dat(f'den{j % 4 + 1}', q[0], q[1], q[2] - .85, 0, 1.35)
 for x, y in ((-12.5, -12.5), (12.5, -12.5), (-12.5, 12.5), (12.5, 12.5), (6.2, 6.2), (-6.4, 6.0), (6.3, -6.2)): dat('da', x, y, HE, x * 17 + y, .95)
@@ -152,10 +161,19 @@ S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium Hig
 S.render.resolution_x = RONG; S.render.resolution_y = RONG * 9 // 16; S.render.image_settings.file_format = 'PNG'
 os.makedirs(RA, exist_ok=True)
 sB = o_so(BAN)[1]
-MAY = {'di': ((*vt(3, -5.2, .1), 4.3), (*vt(3, 4.6, 0), 2.6), 22), 'mua': ((*vt(3, sB - 2.7, -3.0), 2.6), (*vt(3, sB + .1, 4.2), .95), 24), 'tuyen': ((0, -62, 55), (0, -3.6, 0), 35)}
+MAY = {'di': ((*vt(3, -2.8, .1), 4.3), (*vt(3, 4.6, 0), 3.2), 20), 'cup': ((*vt(2, -8.6, .2), 3.6), (*vt(2, -1.8, 0), 4.2), 24), 'mua': ((*vt(3, sB - 2.7, -3.0), 2.6), (*vt(3, sB + .1, 4.2), .95), 24), 'tuyen': ((0, -62, 55), (0, -3.6, 0), 35)}
 for v in GOC.split(','):
-    qs = [QUAN('q_xichlo', 24 if v == 'di' else BAN, 180, .95), QUAN('q_cub', 26, 90), QUAN('q_aodai', 18, 180), QUAN('q_cub', 3, 90)]
+    qs = [QUAN('q_xichlo', 24 if v == 'di' else BAN, 180, .95), QUAN('q_cub', 27 if v == 'di' else 22, 90), QUAN('q_aodai', 18, 180), QUAN('q_cub', 3, 90)]
     if v == 'di': qs += [dat('xx1', *vt(3, 8.3, -.5), .02, 24, .8), dat('xx2', *vt(3, 8.9, -1.6), .02, -17, .8)]
     p, t, f = MAY[v]; cam.lens = f; co.location = p; co.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+    if v == 'tuyen':
+        import json; from bpy_extras.object_utils import world_to_camera_view as wv; bpy.context.view_layer.update()
+        o2 = lambda k, s, d, z: [round(q, 4) for q in wv(S, co, Vector((*vt(k, s, d), z)))[:2]]; D = dict(nha=[], khu=[], quan=[]); a = 0
+        for so in range(1, 29): k, s_, _, _ = o_so(so); D['nha'].append([so, SOHUU.get(so, ''), *o2(k, s_, NHA + 2.2, 5.5)])
+        for k in range(4):
+            i = 0
+            for t, n_ in KHU[k]: m_ = MAUKHU[a].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3]; D['khu'].append([t, k, [round(255 * q ** (1 / 2.2)) for q in m_], *o2(k, -10.8 + 3.6 * (i + (n_ - 1) / 2), NHA + 6.5, 2)]); i += n_; a += 1
+            for j in (0, 1): D['quan'].append([QUANH[k][j], *o2(k, -5.4 + 10.8 * j, -NHA - 2, 5)])
+        open(f'{RA}/diem.js', 'w').write('window.DIEM=' + json.dumps(D, ensure_ascii=False))
     S.render.filepath = f'{RA}/{v}.png'; bpy.ops.render.render(write_still=True); print('MOCKUP XONG', v, flush=True)
     for o in qs: bpy.data.objects.remove(o)
