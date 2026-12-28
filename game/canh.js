@@ -142,7 +142,7 @@
     dat('q_ganh', 5.4, -7.0, HE, 30); dat('xenuoc', -5.6, 7.1, HE, 200); dat('du', 7.2, 4.6, HE, 0); dat('q_aodai', -7.1, -3.1, HE, -60); dat('q_doanhnhan', 2.4, 7.2, HE, 160);
     // miền Tây: sông, chợ nổi, dừa
     nuoc(new T.PlaneGeometry(420, 110), 0, -X - 55, -.35); hop(2 * X, .5, .9, 0, -X, -.25, mau('#b8ab92', .85)); for (const [x, y, t, q] of [[-20, -39, 'thuyen', 8], [-12, -37.2, 'ghe', 80], [-6, -38.5, 'ghe', 95], [-1, -36.8, 'ghe', 75], [4, -39.4, 'ghe', 97], [9, -37, 'ghe', 88], [16, -40, 'thuyen', 170], [-3, -44, 'thuyen', 20], [24, -37.5, 'ghe', 60], [-27, -37, 'ghe', 110]]) dat(t, x, y, t === 'thuyen' ? -.7 : -.58, q, 1.15);
-    for (const [x, y] of [[-12, -37.2], [-1, -36.8], [9, -37], [4, -39.4]]) { dat('rau', x + .1, y, -.05, 80, .5); tru(.03, 3.2, x + .7, y + .4, 1.2, mau('#b08a4a', .7), .02, 6); dat('dua', x * 1.9, -31.2, HE, x * 40, .9); }
+    for (const [x, y] of [[-12, -37.2], [-1, -36.8], [9, -37], [4, -39.4]]) { tru(.03, 3.2, x + .7, y + .4, 1.2, mau('#b08a4a', .7), .02, 6); dat('dua', x * 1.9, -31.2, HE, x * 40, .9); }
     for (const x of [-31, -26, -20, 20, 26, 31]) dat('dua', x, -30.6, HE, x * 23, 1.1); for (const x of [-28, -17, 17, 24]) dat('chuoi', x, -29.4, HE, x * 9);
     // Sài Gòn: Landmark 81 và khối nhà; miền Trung: rạch và Chùa Cầu; Hà Nội: hồ và Tháp Rùa
     matDat(26, 30, -52, 3, 0, 'precast_stone_paving', [1.5, 1.4, 1.2], .3); dat('lm81', -52, 3, 0, 90, 1); dat('nhatho', -43, -20, 0, 90, 1.05); for (const [x, y] of [[-40, 14], [-40, -6], [-41, 22], [-44, 30]]) dat('da', x, y, 0, x * y, .9);
@@ -180,5 +180,6 @@
   }
   let nhip = null, choBong = 9, noBong = false; // điện thoại: vẽ lại bóng tối đa 2 lần mỗi giây
   function ve(dt, that) { gio += dt; if (nhip && that) nhip.tick(that); if (songMap) songMap.offset.set(gio * .012, gio * .008); for (const o in lo) { const n = lo[o]; if (Math.abs(n.cao - n.dich) > .001) { n.cao += (n.dich - n.cao) * Math.min(1, dt * 3.5); R3.shadowMap.needsUpdate = true; } n.than.position.y = n.cao; n.tangs.position.y = n.cao - n.dich; } if (opt.dt) { const M = R3.shadowMap; choBong += dt; noBong = noBong || M.needsUpdate; M.needsUpdate = noBong && choBong > .5; if (M.needsUpdate) { choBong = 0; noBong = false; } } post ? post.render(dt) : R3.render(scene, cam); }
-  self.CANH = { get dt() { return !!(opt && opt.dt); }, get nhip() { return nhip; }, dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
+  function anhSang(x) { nang.intensity = 3.4 * (1 - .85 * x); scene.environmentIntensity = .75 * (1 - .3 * x); scene.backgroundIntensity = 1 - .62 * x; scene.backgroundBlurriness = .35 * x; scene.fog.color.set('#c3d3de').lerp(new T.Color('#7f8a91'), x); scene.fog.near = 70 - 48 * x; scene.fog.far = 230 - 110 * x; }
+  self.CANH = { anhSang, get song() { return songMap; }, get dt() { return !!(opt && opt.dt); }, get nhip() { return nhip; }, dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
 })();

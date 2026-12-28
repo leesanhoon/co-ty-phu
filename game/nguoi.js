@@ -38,7 +38,7 @@
           diffuseColor.rgb = mix(diffuseColor.rgb, cAo * pow(min(sang / ra, 1.25), 2.2), a); diffuseColor.rgb = mix(diffuseColor.rgb, cQuan * pow(min(sang / rq, 1.25), 2.2), q); }`); };
     m.customProgramCacheKey = () => 'vai' + K; return u;
   }
-  function tao(loai, mau, quan) {
+  function tao(loai, mau, quan, ao) {
     const L = LOAI[loai % LOAI.length], g = new T.Group(), than = new T.Group(), ng = T.SkeletonUtils.clone(CANH.kho[L.id]); than.add(ng); g.add(than); const X = {}, goc = [], ngon = [], doVai = [];
     ng.traverse(o => { if (o.isBone) { goc.push([o, o.quaternion.clone(), o.position.clone()]); for (const k in XUONG) if (!X[k] && XUONG[k].test(o.name)) X[k] = o; const f = /(?:Index|Middle|Ring|Pinky)([123])_|^(?:index|middle|ring|pinky)_0([123])_/.exec(o.name); if (f) ngon.push([o, +(f[1] || f[2])]); } if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (L.id !== 'ng_nam1' || /Top|Bottom/.test(o.material.name)) doVai.push(vai(o, KIEU[L.id])); } });
     for (const k in XUONG) if (!X[k]) throw Error(L.id + ' thiếu xương ' + k);
@@ -46,7 +46,7 @@
     p.bac = b => {
       if (b === p.b) return; if (p.xe) g.remove(p.xe); p.b = b; p.cfg = XE[b]; p.xe = null; p.banh = [];
       if (p.cfg) { p.xe = CANH.kho[p.cfg.id].clone(true); p.xe.scale.multiplyScalar(p.cfg.co); p.xe.traverse(o => { if (/^banh/.test(o.name)) p.banh.push(o); if (o.isMesh && /^(CarPaint|Paint)$/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(mau); } }); g.add(p.xe); }
-      const d = DO[loai % LOAI.length][Math.max(0, b)]; for (const u of doVai) { u.cAo.value.set(b < 0 ? mau : d[0]); u.cQuan.value.set(quan || d[1]); } p.buoc(0, 0);
+      const d = DO[loai % LOAI.length][Math.max(0, b)]; for (const u of doVai) { u.cAo.value.set(ao || (b < 0 ? mau : d[0])); u.cQuan.value.set(quan || d[1]); } p.buoc(0, 0);
     };
     p.buoc = (dt, toc) => {
       p.pha += dt * toc; for (const [o, q, t] of goc) { o.quaternion.copy(q); o.position.copy(t); } than.position.set(0, 0, 0); g.updateWorldMatrix(true, true);

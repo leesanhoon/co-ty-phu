@@ -19,7 +19,7 @@ for (const n of [2, 3, 4]) {
       assert(++k < 60000, 'ván kẹt ở ' + v.pha); const i = v.cho;
       if (k % 37 === 0) { const s = JSON.stringify(v.xem()); assert(!v.lam((i + 1) % n, { t: 'tung' })); for (const m of RAC) if (m === null || m.t !== 'phasan' || v.pha !== 'no') { const w = new L.Van(v.ng.map(p => p.ten), { rng: hat(1), c }).nap(v.xem()); if (w.lam(i, m)) kiem(w); } assert.equal(s, JSON.stringify(v.xem()), 'nước sai làm đổi ván'); }
       const m = M.chon(v, 1); assert(v.lam(i, m), 'máy đi sai ' + v.pha + JSON.stringify(m)); kiem(v);
-      for (const e of v.suKien) { dem[e.t] = (dem[e.t] || 0) + 1; if (e.gap) { const q = e.gap; dem[q.loai] = (dem[q.loai] || 0) + 1; assert(q.sau > 0 && q.sau < e.buoc && Number.isInteger(q.tien) && q.tien >= 0, 'sự kiện đường sai'); assert((q.loai === 'dendo') === ((e.tu + q.sau) % 10 === 0), 'sự kiện sai chỗ'); } if (e.t === 'thang' && e.hetgio) hetgio++; if (e.t === 'xay') { tr = true; da[L.BAN[e.o].khu].add(e.i); } } v.suKien.length = 0;
+      for (const e of v.suKien) { dem[e.t] = (dem[e.t] || 0) + 1; for (const q of [e.gap, e.t === 'dung' ? e : null]) if (q) { dem[q.loai] = (dem[q.loai] || 0) + 1; assert(q.sau > 0 && q.sau < e.buoc && Number.isInteger(q.tien) && q.tien >= 0, 'sự kiện đường sai'); assert((q.loai === 'dendo') === ((e.tu + q.sau) % 10 === 0), 'sự kiện sai chỗ ' + JSON.stringify(e)); } if (e.t === 'di') assert(e.bo < Math.max(1, e.buoc), 'bỏ quá đường'); if (e.t === 'troi') dem['troi_' + e.loai] = (dem['troi_' + e.loai] || 0) + 1; if (e.t === 'duoi' && e.kip) dem.kip = (dem.kip || 0) + 1; if (e.t === 'khachxuong' && e.dung) dem.toidung = (dem.toidung || 0) + 1; if (e.t === 'thang' && e.hetgio) hetgio++; if (e.t === 'xay') { tr = true; da[L.BAN[e.o].khu].add(e.i); } } v.suKien.length = 0;
       if (dau < 0 && v.vong >= 15) dau = v.giauNhat();
     }
     vong.push(v.vong); nuoc.push(v.nLuot); thang[v.thang]++; tronVan += tr; if (dau === v.thang) dan++; da.forEach((s, i) => { khu[i][0] += s.size; if (s.has(v.thang)) khu[i][1]++; });
@@ -27,6 +27,6 @@ for (const n of [2, 3, 4]) {
   console.log(`\n== ${n} người, ${N} ván | vòng: giữa ${pt(vong, .5)}, 10% ${pt(vong, .1)}, 90% ${pt(vong, .9)}, dài nhất ${pt(vong, 1)} | lượt giữa ${pt(nuoc, .5)}, 90% ${pt(nuoc, .9)} | hết giờ ${hetgio}`);
   console.log('thắng theo thứ tự đi %:', thang.map(x => (x / N * 100).toFixed(1)).join(' '), '| ván có xây:', (tronVan / N * 100).toFixed(0) + '%', '| dẫn ở vòng 15 rồi thắng:', (dan / N * 100).toFixed(0) + '%');
   console.log('xây ở khu nào thì thắng %:', L.KHU.map((q, i) => `${q.ten} ${khu[i][0] ? Math.round(khu[i][1] / khu[i][0] * 100) : '-'} (${(khu[i][0] / N * 100).toFixed(0)}% ván)`).join('; '));
-  console.log('mỗi ván:', ['mua', 'dau', 'trung', 'ngo', 'dongy', 'xay', 'cam', 'ketxe', 'matluot', 'no', 'di', 'congan', 'dendo', 'tainan'].map(t => t + ' ' + ((dem[t] || 0) / N).toFixed(1)).join(', '));
+  console.log('mỗi ván:', ['mua', 'dau', 'trung', 'ngo', 'dongy', 'xay', 'cam', 'ketxe', 'matluot', 'no', 'di', 'congan', 'dendo', 'vuot', 'tainan', 'cuop', 'kip', 'damcuoi', 'lixi', 'khach', 'khachxuong', 'toidung', 'chetmay', 'cham', 'chonoi', 'suamai', 'troi_mua', 'troi_chonoi', 'troi_trieu', 'troi_bao', 'troi_tac'].map(t => t + ' ' + ((dem[t] || 0) / N).toFixed(1)).join(', '));
 }
 console.log('\nDAT: không ván nào kẹt, tiền không âm, nước sai bị từ chối');

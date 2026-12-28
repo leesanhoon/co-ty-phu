@@ -14,7 +14,7 @@ const ghe = r => r.p.map(p => ({ ten: p.ten, loai: p.loai, may: p.may ? 1 : null
 const phat = (r, o) => r.p.forEach((p, i) => gui(p.ws, Object.assign({ toi: i }, o)));
 const phong = r => phat(r, { t: 'phong', code: r.code, ghe: ghe(r), chay: !!r.van });
 // Thời gian trình duyệt cần để diễn xong các sự kiện, để máy không đi trước hình
-const dien = sk => sk.reduce((s, e) => s + (e.t === 'tung' ? 4 : e.t === 'di' ? Math.max(1.4, Math.abs(e.buoc) * .62) + (e.gap ? 5 : 0) : e.t === 'gia' ? .55 : 1.3), 0) * 1000;
+const dien = sk => sk.reduce((s, e) => s + (e.t === 'tung' ? 4 : e.t === 'di' ? Math.max(1.4, Math.abs(e.buoc) * .62) + (e.gap ? 5.5 : 0) + (e.bo ? 2 : 0) : e.t === 'dung' ? Math.max(1.4, e.sau * .62) + 3 : e.t === 'troi' ? 6.5 : e.t === 'duoi' ? 5 : e.t === 'gia' ? .55 : 1.3), 0) * 1000;
 function day(r) { const sk = r.van.suKien.splice(0); r.at = Date.now(); r.xong = Math.max(r.xong || 0, Date.now()) + dien(sk) * NHIP; phat(r, { t: 'van', sk, s: r.van.xem() }); hen(r); }
 function hen(r) {
   clearTimeout(r.hen); const v = r.van; if (!v || v.pha === 'het') return; const i = v.cho, p = r.p[i], doi = p.may ? 700 * NHIP : p.ws ? LAU : VANG;

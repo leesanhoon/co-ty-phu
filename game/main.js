@@ -25,30 +25,63 @@
   // ---------- sự kiện giữa đường
   let canhGap = null, coGap = false; // coGap: đang đi chặng có sự kiện, camera lướt thẳng chứ không bay lên mái
   const dRong = b => b > 1 ? 3.1 : 1.9; // từ tâm xe tới người đứng trước đầu xe
-  function choGap(i, gap, P, S, tu) { // chỗ dừng xe: trước vạch đèn đỏ, hoặc quanh ô xảy ra sao cho không vướng xe người khác
-    const q = gap.sau, k = Math.floor((tu + q - (gap.loai === 'dendo' ? 1 : 0)) / 10) % 4; if (gap.loai === 'dendo') return { s: Math.max(S[q - 1] + .3, S[q] - (CANH.NUA + LAN[i] - 12.6)), k };
+  function choGap(i, gap, P, S, tu, lui = 0) { // chỗ dừng xe: trước vạch đèn đỏ, hoặc quanh ô xảy ra sao cho không vướng xe người khác
+    const q = gap.sau - lui, k = Math.floor((tu + gap.sau - (gap.loai === 'dendo' ? 1 : 0)) / 10) % 4; if (gap.loai === 'dendo') return { s: Math.max(S[Math.max(0, q - 1)] + .3, S[q] - (CANH.NUA + LAN[i] - 12.6)), k };
     const tim = s => { let j = 1; while (j < P.length - 1 && S[j] < s) j++; return { p: P[j - 1].p.clone().lerp(P[j].p, (s - S[j - 1]) / (S[j] - S[j - 1] || 1)), h: P[j].p.clone().sub(P[j - 1].p).normalize() }; };
     let hay = null; for (const l of [0, -.6, .6, -1.2, 1.2, -1.8, 1.8]) { const s = S[q] + l; if (s < .8 || s > S[S.length - 1] - .8) continue; const t = tim(s), a = t.p.clone().addScaledVector(t.h, dRong(ng[i].b)); let x = 9; ng.forEach((o, u) => { if (u !== i && !H.ng[u].thua) x = Math.min(x, o.g.position.distanceTo(a), o.g.position.distanceTo(t.p)); }); if (!hay || x > hay.x + .15) hay = { s, x, k }; } return hay || { s: S[q], k };
   }
-  function donGap() { canhGap = null; for (const p of [DUONG.csgt, DUONG.bo]) { p.g.visible = false; p.gio = 0; p.g.rotation.x = 0; } for (let k = 0; k < 4; k++) DUONG.den(k, 'xanh'); PHO.an(); CANH.R3.shadowMap.needsUpdate = true; }
+  function donGap() { canhGap = null; for (const p of [DUONG.csgt, DUONG.bo, DUONG.khach, DUONG.cuop]) { p.g.visible = false; p.gio = 0; p.g.rotation.x = p.g.rotation.z = 0; } DUONG.rap.visible = false; ng.forEach((p, i) => { p.g.visible = !H || !H.ng[i].thua; }); for (let k = 0; k < 4; k++) DUONG.den(k, 'xanh'); PHO.an(); CANH.R3.shadowMap.needsUpdate = true; }
+  let giuaD = null; // người đang dừng giữa đường chờ chọn: { i, j: điểm kế tiếp, k, loai, vuot }
+  function heGap(i, k) { // hệ trục tại chỗ xe dừng: cho(tới, ngang) ra toạ độ
+    const T0 = ng[i].g.position.clone(), h = huongK(k), toi_ = new T.Vector3(Math.sin(h), 0, Math.cos(h)), O = CANH.V(...CANH.vt(k, 0, 0), 0), ngoai = CANH.V(...CANH.vt(k, 0, 1), 0).sub(O), d0 = T0.dot(ngoai) - O.dot(ngoai);
+    return { T0, h, d0, ben: d0 > 0 ? -1 : 1, cho: (xa, d) => T0.clone().addScaledVector(toi_, xa).addScaledVector(ngoai, Math.max(-2.85, Math.min(2.85, d)) - d0) };
+  }
+  const bongLai = () => { CANH.R3.shadowMap.needsUpdate = true; }, docM = () => innerWidth < innerHeight ? 1.6 : 0;
+  async function dungGiua(e) { // chạy tới chỗ có chuyện rồi dừng lại chờ chọn
+    const i = e.i, P = [{ p: ng[i].g.position.clone() }], S = [0]; for (let j = 1; j <= e.buoc; j++) { P.push(diem((e.tu + j) % 40, i)); S.push(S[j - 1] + P[j].p.distanceTo(P[j - 1].p)); }
+    const z = choGap(i, e, P, S, e.tu); AM.xe(ng[i].b, true); await chayDoan(i, P, S, 0, z.s, 1); AM.xe(ng[i].b, false); coGap = true; let j = 1; while (j < e.buoc && S[j] < z.s + .1) j++; giuaD = { i, j, k: z.k, loai: e.loai };
+    const g = ng[i].g, xe = ng[i].b;
+    if (e.loai === 'dendo') { const x = xe > 1 ? 9.6 : 8; canhGap = { a: g.localToWorld(new T.Vector3(0, 3.3, -x)), b: g.localToWorld(new T.Vector3(0, NHO.matches ? 2.2 : 1.7, 4)) }; DUONG.den(z.k, 'do'); bao(ten(i) + ' gặp đèn đỏ'); return nghi(.7); }
+    const { T0, h, d0, ben, cho } = heGap(i, z.k); PHO.an(T0, 7); giuaD.cho = cho; giuaD.h = h;
+    if (e.loai === 'khach') { const p = DUONG.khach; p.gio = 1; p.g.position.copy(cho(1.7, d0 > 0 ? 2.85 : -2.85)); p.g.rotation.y = Math.atan2(T0.x - p.g.position.x, T0.z - p.g.position.z); p.g.visible = true; p.buoc(0, 0); bongLai(); canhGap = { a: cho(4.4 + docM(), d0 + ben * 2.6).setY(1.8), b: cho(.8, d0 - ben * .3).setY(.8) }; bao('Có khách vẫy ' + ten(i)); return nghi(.8); }
+    // cướp giật: chọn làn trống nhất để vượt lên
+    const p = DUONG.cuop, rong = xe > 1 ? 1.55 : 1.0; let l = null; for (const d of [-2.6, -1.8, -1, -.2, .6, 1.4, 2.2, 2.7]) { if (Math.abs(d - d0) < rong) continue; let x = 9; for (let s = -5; s <= 7; s += 1) { const q = cho(s, d); ng.forEach((o, u) => { if (u !== i && !H.ng[u].thua) x = Math.min(x, o.g.position.distanceTo(q)); }); } x = Math.min(x, 1.7) - Math.abs(d - d0) * .12; if (!l || x > l.x) l = { x, d }; }
+    giuaD.lan = l.d; p.g.rotation.set(0, h, 0); p.g.visible = true; canhGap = { a: cho(-(xe > 1 ? 6.8 : 4.6) - docM(), xe > 1 ? Math.max(-.9, Math.min(.9, l.d)) : d0 * .4).setY(xe > 1 ? 3.7 : 2.5), b: cho(4, xe > 1 ? d0 * .35 + l.d * .65 : (d0 + l.d) / 2).setY(.5) }; AM.xe(1, true); let cu = -6;
+    await chay(1.5, x => { const s = -6 + 6.3 * em(x); p.g.position.copy(cho(s, l.d)); p.buoc(1, s - cu); cu = s; bongLai(); }); AM.keu('keng', .5); H.ng[i].tien -= e.tien; bangNg(); bao(ten(i) + ' bị giật ' + tr(e.tien));
+    await chay(1, x => { const s = .3 + 6 * x; p.g.position.copy(cho(s, l.d)); p.buoc(1, s - cu); cu = s; bongLai(); }); AM.xe(1, false); return nghi(.4);
+  }
+  async function duoiCuop(e) {
+    const G = giuaD, p = DUONG.cuop; await tung(e.i, e.a, e.b); xx.forEach(o => o.visible = false); if (!G || !G.cho) { bao(e.kip ? ten(e.i) + ' đuổi kịp, lấy lại ' + tr(e.tien) : 'Tên cướp chạy mất'); return nghi(.8); }
+    if (e.kip) { AM.keu('bua', .5); await chay(.5, x => { p.g.rotation.z = 1.25 * x * x; bongLai(); }); H.ng[e.i].tien += e.tien; bangNg(); AM.keu('xu', .8); bao(ten(e.i) + ' đuổi kịp, lấy lại ' + tr(e.tien)); return nghi(1.1); }
+    AM.xe(1, true); let cu = 0; await chay(1.3, x => { const s = 9 * x * x; p.g.position.copy(G.cho(6.3 + s, G.lan)); p.buoc(1, s - cu); cu = s; bongLai(); }); p.g.visible = false; AM.xe(1, false); bongLai(); bao('Không ra đôi, tên cướp chạy mất'); return nghi(.7);
+  }
+  // khách ngồi sau xe, và cột sáng ở ô khách muốn tới
+  const chuyen = []; function khachSync() { ng.forEach((p, i) => { const k = H.ng[i].khach, c = k != null && !H.ng[i].thua && p.b === 1; if (c && !chuyen[i]) { const q = chuyen[i] = DUONG.ngoiSau(i); p.g.add(q.g); q.buoc(0, 0); } if (!c && chuyen[i]) { p.g.remove(chuyen[i].g); chuyen[i] = null; } }); bongLai(); }
   async function dienGap(i, gap, z) {
     const g = ng[i].g, k = z.k, xe = ng[i].b, bong = () => { CANH.R3.shadowMap.needsUpdate = true; }, tru = () => { if (!gap.tien) return; H.ng[i].tien -= gap.tien; bangNg(); AM.keu('xu', .8); };
     if (gap.loai === 'dendo') { const x = xe > 1 ? 6.6 : 4.4; canhGap = { a: g.localToWorld(new T.Vector3(0, 2.1, -x)), b: g.localToWorld(new T.Vector3(0, 2.5, 4)) }; bao(ten(i) + ' dừng đèn đỏ'); for (const s of [3, 2, 1]) { DUONG.den(k, 'do', s); await nghi(.55); } DUONG.den(k, 'xanh'); return nghi(.3); }
     const T0 = g.position.clone(), h = huongK(k), toi_ = new T.Vector3(Math.sin(h), 0, Math.cos(h)), ngoai = CANH.V(...CANH.vt(k, 0, 1), 0).sub(CANH.V(...CANH.vt(k, 0, 0), 0)), d0 = T0.dot(ngoai) - CANH.V(...CANH.vt(k, 0, 0), 0).dot(ngoai), ben = d0 > 0 ? -1 : 1, cho = (xa, d) => T0.clone().addScaledVector(toi_, xa).addScaledVector(ngoai, Math.max(-2.85, Math.min(2.85, d)) - d0);
     PHO.an(T0, 7); const xa = dRong(xe); canhGap = { a: cho(xa + (xe > 1 ? 2.3 : 1.7) + (innerWidth < innerHeight ? 1.6 : 0), d0 + ben * 3.8).setY(1.75), b: cho(xa * .62, d0 - ben * .4).setY(.8) };
+    if (gap.loai === 'chetmay') { const p = ng[i]; p.khoe = -ben; p.buoc(0, 0); bong(); canhGap = { a: cho(3.4 + docM(), d0 + ben * 2.6).setY(1.7), b: cho(.2, d0).setY(.8) }; bao('Nước ngập, xe ' + ten(i) + ' chết máy'); await nghi(1.2); tru(); bao(gap.tien ? ten(i) + ' sửa xe hết ' + tr(gap.tien) : ten(i) + ' hết tiền, được sửa giúp'); await nghi(1); p.khoe = false; p.buoc(0, 0); bong(); return; }
+    if (gap.loai === 'damcuoi') { const r = DUONG.rap; let hay = null; for (const s of [3.6, 4.4, 5.2]) for (const d of [0, -.7, .7]) { const q = cho(xa + s - 1.9, d); let x = 9; ng.forEach((o, u) => { if (u !== i) x = Math.min(x, o.g.position.distanceTo(q)); }); if (!hay || x > hay.x + .2) hay = { q, x }; } r.position.copy(hay.q); r.rotation.y = h + Math.PI; r.visible = true; ng.forEach((o, u) => { if (u !== i && o.g.position.distanceTo(hay.q) < 2.4) o.g.visible = false; }); r.updateWorldMatrix(true, true); for (const p of r.doi) p.buoc(0, 0);
+      const xe2 = xe > 1; canhGap = docM() ? { a: cho(xe2 ? -8.4 : -6.4, d0 + ben * .7).setY(3.6), b: cho(xa + 1.6, d0 * .55).setY(.9) } : { a: cho(xe2 ? -5.4 : -3.6, d0 + ben * 1.5).setY(2.6), b: hay.q.clone().setY(1.1) }; bong(); AM.keu('thang', .35); bao('Đám cưới chắn đường, ' + ten(i) + ' dừng lại'); await nghi(1.3); tru(); bao(gap.tien ? ten(i) + ' mừng cưới ' + tr(gap.tien) : ten(i) + ' hết tiền, chỉ gửi lời chúc'); return nghi(1.1); }
     if (gap.loai === 'congan') { const p = DUONG.csgt; p.gio = 1; p.g.position.copy(cho(xa + .3, d0 - ben * 1.25)); p.g.rotation.y = Math.atan2(T0.x - p.g.position.x, T0.z - p.g.position.z); p.g.visible = true; p.buoc(0, 0); bong(); AM.keu('coi', .7); bao('CSGT thổi ' + ten(i) + ': ' + gap.chu); await nghi(1.1); p.gio = 0; p.buoc(0, 0); bong(); tru(); bao(gap.tien ? ten(i) + ' nộp phạt ' + tr(gap.tien) : ten(i) + ' hết tiền, được nhắc nhở rồi cho đi'); return nghi(1.1); }
     const p = DUONG.bo, A = cho(xa, d0 - ben * 2.4), Z = cho(xa, d0 - ben * .1), hd = Math.atan2(Z.x - A.x, Z.z - A.z); p.g.position.copy(A); p.g.rotation.y = hd; p.g.visible = true; let cu = 0; const dai = A.distanceTo(Z);
     await chay(1.1, x => { p.g.position.lerpVectors(A, Z, x); p.buoc(1, (x - cu) * dai); cu = x; bong(); }); AM.keu('bua', .5); bao(ten(i) + ' va phải người đi bộ');
     await chay(.4, x => { p.g.rotation.x = -1.35 * x * x; p.g.position.y = .1 * x; p.buoc(0, 0); bong(); }); await nghi(.6); await chay(.8, x => { p.g.rotation.x = -1.35 * (1 - em(x)); p.g.position.y = .1 * (1 - x); p.buoc(0, 0); bong(); });
     tru(); bao(gap.tien ? ten(i) + ' đền ' + tr(gap.tien) + ' tiền thuốc' : ten(i) + ' hết tiền, xin lỗi rồi được bỏ qua'); return nghi(1);
   }
+  function chayDoan(i, P, S, a0, z0, h) { // chạy từ quãng a0 tới z0 trên đường gấp khúc P
+    const g = ng[i].g, n = P.length - 1; let truoc = a0, j = 1; return chay(Math.max(1.3, (z0 - a0) / TOC), (x, dt) => { const s = a0 + em(x) * (z0 - a0); while (j < n && S[j] < s) j++; const a = P[j - 1], b = P[j]; g.position.lerpVectors(a.p, b.p, (s - S[j - 1]) / (S[j] - S[j - 1] || 1));
+      let r = Math.atan2(b.p.x - a.p.x, b.p.z - a.p.z) + (h < 0 ? Math.PI : 0) - g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); g.rotation.y += r * Math.min(1, dt * 9); ng[i].buoc(1, (s - truoc) * h); truoc = s; bongLai(); });
+  }
   async function di(i, tu, buoc, gap) {
-    const P = [{ p: ng[i].g.position.clone() }], n = Math.abs(buoc), h = Math.sign(buoc); for (let j = 1; j < n; j++) P.push(diem((tu + j * h + 40) % 40, i)); toi(i, (tu + buoc + 40) % 40); if (n) P.push(choDung(i)); nhuongCho(i);
-    const S = [0]; for (let j = 1; j < P.length; j++) S.push(S[j - 1] + P[j].p.distanceTo(P[j - 1].p)); const D = S[n], g = ng[i].g; let truoc = 0, j = 1; if (!D) return; AM.xe(ng[i].b, true);
-    const doan = (a0, z0) => chay(Math.max(1.3, (z0 - a0) / TOC), (x, dt) => { const s = a0 + em(x) * (z0 - a0); while (j < n && S[j] < s) j++; const a = P[j - 1], b = P[j]; g.position.lerpVectors(a.p, b.p, (s - S[j - 1]) / (S[j] - S[j - 1] || 1));
-      let r = Math.atan2(b.p.x - a.p.x, b.p.z - a.p.z) + (h < 0 ? Math.PI : 0) - g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); g.rotation.y += r * Math.min(1, dt * 9); ng[i].buoc(1, (s - truoc) * h); truoc = s; CANH.R3.shadowMap.needsUpdate = true; });
-    if (gap && h > 0 && n > 1) { const z = choGap(i, gap, P, S, tu); await doan(0, z.s); coGap = true; AM.xe(ng[i].b, false); try { await dienGap(i, gap, z); } finally { donGap(); } AM.xe(ng[i].b, true); await doan(z.s, D); coGap = false; } else await doan(0, D);
-    datNg(i, (tu + buoc + 40) % 40); AM.xe(ng[i].b, false);
+    const G = giuaD && giuaD.i === i ? giuaD : null, lui = G ? G.j - 1 : 0; giuaD = null;
+    if (G) { if (G.loai === 'dendo' && !G.vuot) { for (const s of [3, 2, 1]) { DUONG.den(G.k, 'do', s); await nghi(.55); } DUONG.den(G.k, 'xanh'); await nghi(.25); } if (G.vuot) canhGap = null; else donGap(); }
+    const P = [{ p: ng[i].g.position.clone() }], n = Math.abs(buoc), h = Math.sign(buoc); for (let j = 1 + lui; j < n; j++) P.push(diem((tu + j * h + 40) % 40, i)); toi(i, (tu + buoc + 40) % 40); if (n) P.push(choDung(i)); nhuongCho(i);
+    const S = [0]; for (let j = 1; j < P.length; j++) S.push(S[j - 1] + P[j].p.distanceTo(P[j - 1].p)); const D = S[S.length - 1]; if (!D) { coGap = false; return; } AM.xe(ng[i].b, true);
+    if (gap && h > 0 && n - lui > 1) { const z = choGap(i, gap, P, S, tu, lui); await chayDoan(i, P, S, 0, z.s, h); coGap = true; AM.xe(ng[i].b, false); try { await dienGap(i, gap, z); } finally { donGap(); } AM.xe(ng[i].b, true); await chayDoan(i, P, S, z.s, D, h); } else await chayDoan(i, P, S, 0, D, h);
+    if (G) donGap(); coGap = false; datNg(i, (tu + buoc + 40) % 40); AM.xe(ng[i].b, false);
   }
   // ---------- xúc xắc
   function taoXx() { const cham = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
@@ -72,6 +105,17 @@
     switch (e.t) {
       case 'tung': toan = false; return tung(i, e.a, e.b);
       case 'di': if (e.cach === 'xeom') bao(ten(i) + ' đi xe ôm tới ' + B[e.den].ten); xx.forEach(o => o.visible = false); return di(i, e.tu, e.buoc, e.gap);
+      case 'dung': xx.forEach(o => o.visible = false); return dungGiua(e);
+      case 'vuot': if (giuaD) giuaD.vuot = true; bao(ten(i) + ' vượt đèn đỏ, đi thêm 2 bước'); return nghi(.4);
+      case 'duoi': return duoiCuop(e);
+      case 'khach': if (e.len) { DUONG.khach.g.visible = false; H.ng[i].khach = e.den; khachSync(); bao(ten(i) + ' chở khách tới ' + B[e.den].ten); return nghi(.9); } bao(ten(i) + ' không chở khách'); return nghi(.4);
+      case 'khachxuong': H.ng[i].khach = null; khachSync(); AM.keu('xu', .7); bao((e.dung ? 'Tới đúng chỗ, ' : 'Khách xuống dọc đường, ') + ten(i) + ' được ' + tr(e.tien)); return nghi(.9);
+      case 'lixi': AM.keu('xu', .7); bao(ten(i) + ' được lì xì đám cưới ' + tr(e.tien)); return nghi(.9);
+      case 'cham': bao((e.vi === 'mua' ? 'Mưa ngập' : 'Tắc đường') + ', ' + ten(i) + ' chỉ đi ' + e.buoc + ' bước'); return nghi(.6);
+      case 'chonoi': AM.keu('xu', .7); bao(ten(i) + ' bán hàng chợ nổi được ' + tr(e.tien)); return nghi(.8);
+      case 'suamai': bao(ten(i) + ' sửa mái nhà miền Trung hết ' + tr(e.tien)); return nghi(.8);
+      case 'tanh': H.troi = null; bangGan(null); TROI.dat(null); bao(L.TROI[e.loai].ten + ' đã hết'); return nghi(.6);
+      case 'troi': { H.troi = { loai: e.loai }; TROI.dat(e.loai); const g = TROI.goc(e.loai), t = L.TROI[e.loai]; canhGap = g; bao(t.ten + ': ' + t.chu); bangGan(null); try { await nghi(g ? 3 : 2); } finally { canhGap = null; } return; }
       case 'luong': bao(ten(i) + ' qua Xuất phát, nhận ' + tr(e.tien)); return;
       case 'mua': case 'trung': H.nha[e.o].chu = i; nhaSync(e.o); bao(ten(i) + (e.t === 'mua' ? ' mua ' : ' thắng đấu giá ') + nhaTen(e.o) + ', ' + tr(e.gia)); return nghi(.9);
       case 'xay': H.nha[e.o].tang = e.tang; nhaSync(e.o); bao(ten(i) + ' xây ' + nhaTen(e.o) + ' lên ' + (e.tang + 1) + ' tầng'); return nghi(.9);
@@ -105,8 +149,9 @@
     while (choKhoe.length) { const i = choKhoe.shift(), p = ng[i], m = ma; if (!p || H.ng[i].thua || p.b < 1) continue; p.khoe = true; p.buoc(0, 0); khoe = gocKhoe(p); PHO.an(p.g.position, 9); CANH.R3.shadowMap.needsUpdate = true; AM.keu('thang', .35); try { await nghi(2); } finally { p.khoe = false; p.buoc(0, 0); khoe = null; PHO.an(); CANH.R3.shadowMap.needsUpdate = true; } if (m !== ma) return; }
   }
   function dongBo() {
+    TROI.dat(H.troi && H.troi.loai);
     for (const o of L.NHA) nhaSync(o);
-    H.ng.forEach((p, i) => { const b = p.thua ? -1 : H.bac(i), cu = ng[i].b; if (b !== cu) { ng[i].bac(b); CANH.R3.shadowMap.needsUpdate = true; if (!p.thua && ma && H.nLuot) bao(ten(i) + (b > cu ? ' lên đời ' : ' xuống ') + TENXE[b].toLowerCase()); if (!p.thua && b > cu && b > 0 && H.nLuot && !daKhoe.has(i + '_' + b)) { daKhoe.add(i + '_' + b); choKhoe.push(i); } } ng[i].g.visible = !p.thua; });
+    H.ng.forEach((p, i) => { const b = p.thua ? -1 : H.bac(i), cu = ng[i].b; if (b !== cu) { ng[i].bac(b); CANH.R3.shadowMap.needsUpdate = true; if (!p.thua && ma && H.nLuot) bao(ten(i) + (b > cu ? ' lên đời ' : ' xuống ') + TENXE[b].toLowerCase()); if (!p.thua && b > cu && b > 0 && H.nLuot && !daKhoe.has(i + '_' + b)) { daKhoe.add(i + '_' + b); choKhoe.push(i); } } ng[i].g.visible = !p.thua; }); khachSync();
     const g = H.giauNhat(), hon = H.con.some(p => p.i !== g && H.taiSan(p.i) === H.taiSan(g)); if (g !== giau && !hon) { giau = g; tuong(g); if (H.nLuot) bao(ten(g) + ' giàu nhất phố, được dựng tượng vàng'); } bangNg();
   }
   function tuong(i) { const n = CANH.tuongNhom; n.clear(); const p = NGUOI.tao(ghe[i].loai, '#fff'), v = new T.MeshStandardMaterial({ color: '#ffc93c', roughness: .28, metalness: 1 }); p.bac(-1); p.g.traverse(o => { if (o.isMesh) o.material = v; }); p.g.scale.setScalar(1.9); p.g.rotation.y = 0; n.add(p.g); CANH.R3.shadowMap.needsUpdate = true; }
@@ -128,12 +173,12 @@
   function datMoiGioi() { const c = canhMua && H.nha[canhMua.o] && canhMua; moigioi.visible = !!c; if (!c) return; const l = CANH.lo[c.o]; moigioi.position.copy(CANH.V(...CANH.vt(l.k, l.s + .35, 3.55), CANH.HE)); moigioi.rotation.y = l.q * R; CANH.R3.shadowMap.needsUpdate = true; }
   // nhà đối thủ phía trước, trong tầm 12 bước (một lần tung xa nhất); căn đang cầm không thu thuê nên bỏ qua
   const ganNhat = i => L.NHA.map(o => ({ o, xa: (o - H.ng[i].o + 40) % 40 })).filter(({ o, xa }) => { const n = H.nha[o]; return xa > 0 && xa <= 12 && n.chu >= 0 && n.chu !== i && !n.cam; }).sort((a, b) => a.xa - b.xa).slice(0, 3);
-  function bangGan(i) { const g = $('#gan'), ds = i == null ? [] : ganNhat(i); g.hidden = !ds.length; g.innerHTML = ds.map(({ o, xa }) => `<div class="the" style="--m:${MAU[H.nha[o].chu]}"><b>Số ${B[o].so}, ${xa} bước</b><span>Thuê ${tr(H.thue(o))}</span></div>`).join(''); datDuoi(); }
+  function bangGan(i) { const g = $('#gan'), ds = i == null ? [] : ganNhat(i), t = H && H.troi && L.TROI[H.troi.loai], k = i != null && H.ng[i].khach, tin = [t && [t.ten, t.chu], i != null && k != null && ['Khách tới ' + B[k].ten, 'còn ' + (k - H.ng[i].o + 40) % 40 + ' bước']].filter(Boolean); g.hidden = !ds.length && !tin.length; g.innerHTML = tin.map(([a, b]) => `<div class="the tin"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('') + ds.map(({ o, xa }) => `<div class="the" style="--m:${MAU[H.nha[o].chu]}"><b>Số ${B[o].so}, ${xa} bước</b><span>Thuê ${tr(H.thue(o))}</span></div>`).join(''); datDuoi(); }
   function datDuoi() { const g = $('#gan'), y = $('#ng').getBoundingClientRect().bottom + 6; g.style.top = y + 'px'; $('#bao').style.top = (g.hidden ? y : y + g.offsetHeight + 6) + 'px'; }
   const an = () => { bangGan(null); $('#o').hidden = true; nutPhu(false); doKhung(); };
   function hien(nho, chu, nut, them) { const o = $('#o'); o.hidden = false; o.innerHTML = `<div class="loi">${nho ? '<small>' + esc(nho) + '</small>' : ''}<p>${esc(chu)}</p>${them || ''}</div><div class="nut"></div>`; for (const [t, f, c, tat] of nut) { const b = document.createElement('button'); b.textContent = t; if (c) b.className = 'c'; b.disabled = !!tat; b.onclick = f; o.lastChild.append(b); } doKhung(); }
   function nutPhu(b) { for (const k of ['nha', 'ngo']) $(`[data-l=${k}]`).disabled = !b; }
-  const so = a => '<dl>' + a.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('') + '</dl>';
+  const so = (a, lop = '') => `<dl class="${lop}">` + a.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('') + '</dl>';
   const VUNG = ['mt', 'sg', 'tr', 'hn'], vungO = o => VUNG[L.KHU[B[o].khu].vung], khoaMoi = (i, o) => B[o].khu === 7 ? 'tr_cup' : vungO(o) + '_' + H.bac(i);
   let daNoi = '';
   function khung(i) {
@@ -143,6 +188,10 @@
     if (H.pha === 'dau') { const d = H.dau; return hien('Đấu giá ' + nhaTen(d.o) + ', giá gốc ' + tr(B[d.o].gia), t + ': ' + (d.dan < 0 ? 'chưa ai trả giá' : ten(d.dan) + ' đang trả ' + tr(d.gia)), [10, 50, 100].map(x => ['Trả ' + tr(d.gia + x), g({ t: 'gia', gia: d.gia + x }), x === 10, p.tien < d.gia + x]).concat([['Bỏ', g({ t: 'bo' })]])); }
     if (H.pha === 'ngo') { const n = H.ngo; return hien('Gửi ' + t, ten(n.tu) + ' muốn lấy ' + nhaTen(n.lay) + (n.dua != null ? ', đổi bằng ' + nhaTen(n.dua) : '') + (n.tien > 0 ? (n.dua != null ? ', trả thêm ' : ', trả ') + tr(n.tien) : n.tien < 0 ? ', xin thêm ' + tr(-n.tien) : ''), [['Đồng ý', g({ t: 'dongy' }), 1], ['Từ chối', g({ t: 'tuchoi' })]]); }
     if (H.pha === 'xeom') { hien('Bến xe ôm', 'Trả 50 tr để tới chỗ bất kỳ.', [['Đi', () => gui(i, { t: 'den', o: +$('#den').value }), 1], ['Ở lại', g({ t: 'o' })]], '<select id="den" aria-label="Chỗ muốn tới" style="margin-top:8px;max-width:100%">' + B.map((b, o) => o === p.o ? '' : `<option value="${o}">${esc(b.ten)}${b.gia ? ', ' + (H.nha[o].chu < 0 ? 'còn bán ' + tr(b.gia) : 'của ' + esc(ten(H.nha[o].chu))) : ''}</option>`).join('') + '</select>'); return; }
+    if (H.pha === 'giua') { const q = H.giua, toi_ = b => B[(p.o + b) % 40].ten;
+      if (q.loai === 'dendo') return hien('Đèn đỏ', 'Chờ đèn xanh, hoặc vượt để đi thêm 2 bước. Vượt thì một nửa số lần bị phạt ' + tr(L.GAP.congan.tien[H.bac(i)]) + '.', [['Chờ đèn', g({ t: 'cho' }), 1], ['Vượt đèn', g({ t: 'vuot' })]], so([['Chờ thì tới', esc(toi_(q.buoc))], ['Vượt thì tới', esc(toi_(q.buoc + 2))]], 'toi'));
+      if (q.loai === 'cuop') return hien('Bị giật tiền', t + ' mất ' + tr(q.tien) + '. Tung ra đôi thì đuổi kịp và lấy lại.', [['Đuổi theo', g({ t: 'duoi' }), 1]]);
+      return hien('Khách vẫy xe', 'Khách muốn tới ' + B[q.den].ten + '. Dừng đúng ô đó được ' + tr(L.KHACH.dung) + ', đi ngang qua được ' + tr(L.KHACH.qua) + '.', [['Chở khách', g({ t: 'cho' }), 1], ['Bỏ qua', g({ t: 'thoi' })]], so([['Sau lần đi này còn', (q.den - p.o - q.buoc + 80) % 40 + ' bước']])); }
     if (H.pha === 'no') return hien(t + ' đang thiếu tiền', 'Cần ' + tr(H.no.tien) + ', đang có ' + tr(p.tien) + '. Bán tầng hoặc cầm nhà để trả.', [['Mở nhà của tôi', moNha, 1], ['Phá sản', g({ t: 'phasan' })]]);
     const xay = H.cua(i).some(o => H.duocXay(i, o)); hien('Lượt của ' + t, xay ? 'Bạn xây thêm tầng được. Xong thì hết lượt.' : 'Xong việc thì hết lượt.', [...(xay ? [['Xây tầng', moNha]] : []), [p.doi ? 'Đi thêm lượt' : 'Hết lượt', g({ t: 'het' }), 1]]);
   }
@@ -167,7 +216,7 @@
   const luu = () => { try { localStorage.setItem('ctp-van', JSON.stringify({ ghe, s: V.xem() })); } catch (e) { } };
   function vao(g, s, mg) {
     AM.im(); AM.xe(1, false); ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); mang = mg || null; ghe = g; giau = -1; toan = false; canhMua = null; hop.open && hop.close(); $('#bao').textContent = ''; for (const p of ng) CANH.scene.remove(p.g); xx.forEach(o => o.visible = false);
-    khoe = null; coGap = false; donGap(); daKhoe.clear(); choKhoe.length = 0; V = new L.Van(g.map(x => x.ten)); if (s) V.nap(s); H = new L.Van(g.map(x => x.ten)); H.nap(V.xem()); ng = g.map((x, i) => { const p = NGUOI.tao(x.loai, MAU[i]); p.bac(H.ng[i].thua ? -1 : H.bac(i)); const v = new T.Mesh(new T.RingGeometry(.62, .78, 40), new T.MeshBasicMaterial({ color: MAU[i] })); v.rotation.x = -Math.PI / 2; v.position.y = .03; p.g.add(v); if (CANH.dt) { p.g.traverse(o => { o.castShadow = false; }); const b = new T.Mesh(new T.CircleGeometry(.6, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .02; p.g.add(b); } CANH.scene.add(p.g); return p; }); CANH.tuongNhom.clear(); oDung = []; toiLuc = []; H.ng.forEach((p, i) => datNg(i, p.o)); datNg(H.luot, H.ng[H.luot].o); dongBo(); $('#menu').hidden = true; $('#hud').hidden = false; camera(1, true); hoi();
+    khoe = null; coGap = false; giuaD = null; chuyen.length = 0; ng = []; donGap(); daKhoe.clear(); choKhoe.length = 0; V = new L.Van(g.map(x => x.ten)); if (s) V.nap(s); H = new L.Van(g.map(x => x.ten)); H.nap(V.xem()); ng = g.map((x, i) => { const p = NGUOI.tao(x.loai, MAU[i]); p.bac(H.ng[i].thua ? -1 : H.bac(i)); const v = new T.Mesh(new T.RingGeometry(.62, .78, 40), new T.MeshBasicMaterial({ color: MAU[i] })); v.rotation.x = -Math.PI / 2; v.position.y = .03; p.g.add(v); if (CANH.dt) { p.g.traverse(o => { o.castShadow = false; }); const b = new T.Mesh(new T.CircleGeometry(.6, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .02; p.g.add(b); } CANH.scene.add(p.g); return p; }); CANH.tuongNhom.clear(); oDung = []; toiLuc = []; H.ng.forEach((p, i) => datNg(i, p.o)); datNg(H.luot, H.ng[H.luot].o); dongBo(); $('#menu').hidden = true; $('#hud').hidden = false; camera(1, true); hoi();
   }
   function menu() {
     AM.im(); AM.xe(1, false); ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); const cuMang = mang; mang = null; cuMang && cuMang.dong(); H = null; $('#hud').hidden = true; const m = $('#menu'); m.hidden = false; let cu = null; try { cu = JSON.parse(localStorage.getItem('ctp-van')); } catch (e) { }
@@ -237,19 +286,20 @@
   }
 
   function khoeThu(i, b) { ng[i].bac(b); choKhoe.push(i); return khoeDo(); }
+  const GIUA = { den: 'dendo', cuop: 'cuop', khach: 'khach' };
   function manThu(k) { // mở thẳng một màn hình để soi giao diện: ?man=chon|phong|mua|nha|ngo|toan|het
-    if (k === 'chon') return chon('may'); if (k === 'phong') return vaoPhong(''); const g = [0, 1, 2, 3].slice(0, +Q.get('so') || 3).map(i => ({ ten: i ? 'Máy ' + i : 'Hoon', loai: i, may: null })), v = new L.Van(g.map(x => x.ten)); let n = 0;
-    const dung = () => k === 'mua' ? v.pha === 'mua' : k === 'het' ? v.pha === 'het' : v.pha === 'cuoi' && v.vong > 8 && v.cua(v.cho).length > 3; while (!dung() && n++ < 9000 && v.pha !== 'het') v.lam(v.cho, MAY.chon(v, 1)); v.suKien.length = 0; vao(g, v.xem()); if (k === 'nha') moNha(); if (k === 'ngo') moNgo(); if (k === 'toan') toan = true;
+    if (k === 'chon') return chon('may'); if (k === 'phong') return vaoPhong(''); const g = [0, 1, 2, 3].slice(0, +Q.get('so') || 3).map(i => ({ ten: i ? 'Máy ' + i : 'Hoon', loai: i, may: null })); let v = new L.Van(g.map(x => x.ten)), n = 0;
+    const dung = () => GIUA[k] ? v.pha === 'giua' && v.giua.loai === GIUA[k] && (k !== 'den' || v.troi && v.ng[v.luot].khach != null) : k === 'mua' ? v.pha === 'mua' : k === 'het' ? v.pha === 'het' : v.pha === 'cuoi' && v.vong > 8 && v.cua(v.cho).length > 3; while (!dung() && n++ < (GIUA[k] ? 4e5 : 9000)) if (v.pha === 'het') { if (!GIUA[k]) break; v = new L.Van(g.map(x => x.ten)); } else v.lam(v.cho, MAY.chon(v, 1)); v.suKien.length = 0; vao(g, v.xem()); if (k === 'nha') moNha(); if (k === 'ngo') moNgo(); if (k === 'toan') toan = true;
   }
   let truoc = 0, cuToan = false; function khungHinh(t) {
     requestAnimationFrame(khungHinh); if (CANH.dt && t - truoc < 13) return; const that = (t - truoc) / 1000, dt = Math.min(.1, (t - truoc) / 1000 || 0); truoc = t; const d = dt * NHANH;
     for (const w of tw.slice()) { w.t += d; const x = Math.min(1, w.t / w.d); if (w.ma === ma) w.f(x, d); if (x === 1 || w.ma !== ma) { tw.splice(tw.indexOf(w), 1); w.ma === ma && w.ok(); } }
-    if (document.body.classList.toggle('toan', !!H && toan) !== cuToan) { cuToan = !cuToan; $('[data-l=toan]').textContent = cuToan ? 'Về ván' : 'Toàn phố'; } { const k = H ? CANH.cho(H.ng[H.luot].o).k : 3; if (k !== AM.k) AM.vung(k); } camera(dt); CANH.cam.updateMatrixWorld(); nhan(); PHO.di(dt); if (!GAME.nghiVe) CANH.ve(dt, that);
+    if (document.body.classList.toggle('toan', !!H && toan) !== cuToan) { cuToan = !cuToan; $('[data-l=toan]').textContent = cuToan ? 'Về ván' : 'Toàn phố'; } { const k = H ? CANH.cho(H.ng[H.luot].o).k : 3; if (k !== AM.k) AM.vung(k); } camera(dt); CANH.cam.updateMatrixWorld(); nhan(); PHO.di(dt); TROI.di(dt, ng); if (!GAME.nghiVe) CANH.ve(dt, that);
   }
-  const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, khoeThu, gocKhoe, gapThu: (i, o, buoc, gap) => { H.luot = i; dangChay = true; canhMua = null; an(); datNg(i, o); return di(i, o, buoc, gap).then(() => { dangChay = false; }); }, get canhGap() { return canhGap; }, camera, datNg, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
+  const GAME = self.game = { tuChoi: false, nghiVe: Q.has('nghive'), vao, menu, gui, khoeThu, gocKhoe, gapThu: (i, o, buoc, gap) => { H.luot = i; dangChay = true; canhMua = null; an(); datNg(i, o); return di(i, o, buoc, gap).then(() => { dangChay = false; }); }, dungThu: e => { H.luot = e.i; dangChay = true; canhMua = null; an(); donGap(); coGap = false; datNg(e.i, e.tu); return dungGiua(e).then(() => { H.pha = 'giua'; H.giua = e; dangChay = false; khung(e.i); }); }, dienThu: e => dien(e), khachSync: () => khachSync(), xongThu: () => { donGap(); coGap = false; giuaD = null; an(); }, get canhGap() { return canhGap; }, camera, datNg, get V() { return V; }, get H() { return H; }, get ng() { return ng; }, get ranh() { return !dangChay && !hang.length; }, set toan(b) { toan = b; } };
   // máy cảm ứng tự dùng bản nhẹ; ?dep ép bản đầy đủ
   const DT = !Q.has('dep') && matchMedia('(hover:none) and (pointer:coarse)').matches; let roi = false;
   addEventListener('pagehide', () => { roi = true; CANH.R3 && CANH.R3.forceContextLoss(); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   $('#c').addEventListener('webglcontextlost', () => { if (roi) return; $('#tai').hidden = false; $('#tien').hidden = true; $('#taichu').innerHTML = 'Máy hết bộ nhớ hình. Đóng bớt ứng dụng khác rồi tải lại, ván của bạn vẫn còn.<br><button class="c" style="margin-top:14px" onclick="location.reload()">Tải lại</button>'; $('#hud').hidden = true; $('#menu').hidden = true; });
-  CANH.nap($('#c'), { nhe: Q.has('nhe') || DT, dt: DT, tien: x => { $('#tien').value = x; } }).then(() => { PHO.dung(); DUONG.dung(); moigioi = CANH.ban('moigioi'); moigioi.visible = false; CANH.scene.add(moigioi); taoXx(); $('#tai').hidden = true; $('[data-l=tieng]').textContent = AM.tat ? 'Bật tiếng' : 'Tắt tiếng'; menu(); if (Q.get('phong')) vaoPhong(Q.get('phong').toUpperCase().slice(0, 6)); if (Q.get('man')) manThu(Q.get('man')); requestAnimationFrame(khungHinh); self.XONG = 1; }).catch(e => { console.error(e); $('#taichu').textContent = 'Không dựng được phố. Hãy tải lại trang.'; self.HONG = String(e && e.stack || e); });
+  CANH.nap($('#c'), { nhe: Q.has('nhe') || DT, dt: DT, tien: x => { $('#tien').value = x; } }).then(() => { PHO.dung(); DUONG.dung(); TROI.dung(); moigioi = CANH.ban('moigioi'); moigioi.visible = false; CANH.scene.add(moigioi); taoXx(); $('#tai').hidden = true; $('[data-l=tieng]').textContent = AM.tat ? 'Bật tiếng' : 'Tắt tiếng'; menu(); if (Q.get('phong')) vaoPhong(Q.get('phong').toUpperCase().slice(0, 6)); if (Q.get('man')) manThu(Q.get('man')); requestAnimationFrame(khungHinh); self.XONG = 1; }).catch(e => { console.error(e); $('#taichu').textContent = 'Không dựng được phố. Hãy tải lại trang.'; self.HONG = String(e && e.stack || e); });
 })();

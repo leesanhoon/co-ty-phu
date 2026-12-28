@@ -27,9 +27,12 @@
     }
     return hay;
   }
+  // Dừng ở ô này lợi hay hại chừng nào, để cân giữa chờ và vượt đèn đỏ
+  function dich(v, i, o) { const n = v.nha[o], g = BAN[o], p = v.ng[i]; if (n) return n.chu < 0 ? (p.tien >= g.gia ? dang(v, o, i) * .25 : 0) : n.chu === i ? 0 : -v.thue(o); return { thoicoi: -70, nhau: -60, comtam: -40, net: -60, xien: -20, camdo: 50, xeom: 20 }[g.loai] || 0; }
   function chon(v, muc = 1) {
     const i = v.cho, p = v.ng[i], du = DU[muc];
     if (v.pha === 'no') return traNo(v, i);
+    if (v.pha === 'giua') { const g = v.giua; if (g.loai === 'cuop') return { t: 'duoi' }; if (g.loai === 'khach') return { t: 'cho' }; const x = b => dich(v, i, (p.o + b) % 40); return { t: (muc ? x(g.buoc + 2) - x(g.buoc) > L.GAP.congan.tien[v.bac(i)] * .5 : v.rng() < .4) ? 'vuot' : 'cho' }; }
     if (v.pha === 'mua') { const g = BAN[p.o].gia; return p.tien >= g && (muc ? p.tien - g >= (dang(v, p.o, i) > g * 1.4 ? 0 : du / 2) : v.rng() < .7) ? { t: 'mua' } : { t: 'khong' }; }
     if (v.pha === 'dau') { const d = v.dau, tran = Math.min(p.tien - du / 2, dang(v, d.o, i) * (muc ? .95 : .7)), g = Math.max(d.gia + v.c.buoc, d.gia ? 0 : Math.round(BAN[d.o].gia * .04) * 10); return g <= tran ? { t: 'gia', gia: g } : { t: 'bo' }; }
     if (v.pha === 'ngo') { const g = v.ngo; const mat = dang(v, g.lay, i) * (cuaKhu(v, g.lay, g.tu) === KHU[BAN[g.lay].khu].so - 1 ? 1.3 / 1.5 : 1), duoc = g.tien + (g.dua == null ? 0 : dang(v, g.dua, i)); return { t: duoc >= mat * (p.tien < 150 ? .85 : 1) ? 'dongy' : 'tuchoi' }; }

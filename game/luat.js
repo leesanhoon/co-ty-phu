@@ -2,7 +2,7 @@
    Dùng: const v = new Van(['A','B'], {rng}); v.lam(ai, {t:'tung'}) -> true/false; v.suKien = những gì vừa xảy ra. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.LUAT = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const CH = { von: 1500, luong: 200, thue: .08, tron: 2, tang: [1, 4, 9, 16, 22], giaXay: .5, cam: .5, laiCam: .1, banLai: .5, gap: .22, buoc: 10, sotTu: 15, sotMoi: 3, sotThem: .25, tranLuot: 400 };
+  const CH = { von: 1500, luong: 200, thue: .08, tron: 2, tang: [1, 4, 9, 16, 22], giaXay: .5, cam: .5, laiCam: .1, banLai: .5, gap: .3, troi: .3, buoc: 10, sotTu: 15, sotMoi: 3, sotThem: .25, tranLuot: 400 };
   const VUNG = ['Miền Tây', 'Sài Gòn', 'Miền Trung', 'Hà Nội'];
   const KHU = [['Dãy trọ Thầy Ba Gà', 0, 2, 80], ['Trại Rắn Miệt Vườn', 0, 2, 60], ['Nhà Vườn Bô Lão', 0, 3, 100], ['Hẻm Bánh Mì Píu', 1, 2, 220], ['Phòng Thu Cảm Cúm', 1, 2, 320], ['Biệt Thự Mê Xe', 1, 3, 260],
     ['Đồi Mít Ướt', 2, 3, 160], ['Xóm 10 Cúp', 2, 4, 200], ['Hầm Bom Xịt', 3, 2, 220], ['Xóm Nhím Gáy', 3, 2, 320], ['Khu phố An Liểng', 3, 3, 260]].map(([ten, vung, so, gia], i) => ({ i, ten, vung, so, gia, o: [] }));
@@ -16,14 +16,17 @@
   const BOI = [['Quẻ tốt, về xuất phát', 'di', 0], ['Quẻ động, tiến 3 bước', 'buoc', 3], ['Quẻ trễ, lùi 3 bước', 'buoc', -3], ['Hao tài, sửa nhà theo số tầng', 'sua', 25], ['Quý nhân cho tiền', 'tien', 100], ['Mất tiền giải hạn', 'tien', -80], ['Sinh nhật, mỗi người mừng 20', 'moi', 20], ['Đi vào giờ cao điểm, mắc kẹt xe', 'ket', 0]];
 
   // Sự kiện giữa đường khi tung xúc xắc: tiền theo bậc xe [xe đạp, xe máy, ô tô, xe sang], không bao giờ quá tiền đang có
-  const GAP = { congan: { tien: [20, 40, 70, 100], chu: ['đi ngược chiều', 'quên đội mũ bảo hiểm', 'chạy quá tốc độ', 'lấn làn'] }, dendo: { tien: [0, 0, 0, 0] }, tainan: { tien: [30, 50, 80, 120] } };
+  const GAP = { congan: { tien: [20, 40, 70, 100], chu: ['đi ngược chiều', 'quên đội mũ bảo hiểm', 'chạy quá tốc độ', 'lấn làn'] }, tainan: { tien: [30, 50, 80, 120] }, cuop: { tien: [30, 50, 80, 120] }, damcuoi: { tien: [20, 30, 40, 50] }, chetmay: { tien: [0, 40, 0, 0] } };
+  const KHACH = { dung: 150, qua: 20 }, CHONOI = 60;
+  // Cả phố hoặc một vùng, kéo dài đúng một vòng
+  const TROI = { mua: { ten: 'Mưa ngập', chu: 'cả phố đi nửa số bước', vung: -1 }, chonoi: { ten: 'Chợ nổi miền Tây', chu: 'dừng ở miền Tây bán được ' + CHONOI + ' tr', vung: 0 }, trieu: { ten: 'Triều cường Sài Gòn', chu: 'tiền thuê ở Sài Gòn còn một nửa', vung: 1 }, bao: { ten: 'Bão miền Trung', chu: 'chủ nhà miền Trung tốn tiền sửa mái', vung: 2 }, tac: { ten: 'Tắc đường Hà Nội', chu: 'xuất phát từ Hà Nội đi nửa số bước', vung: 3 } };
 
   class Van {
     constructor(ten, opt = {}) {
       this.c = Object.assign({}, CH, opt.c); this.rng = opt.rng || Math.random;
       this.ng = ten.map((t, i) => ({ i, ten: t, tien: this.c.von, o: 0, mat: 0, tu: 0, doi: 0, thua: false }));
       this.nha = {}; for (const i of NHA) this.nha[i] = { chu: -1, tang: 0, cam: false };
-      this.luot = 0; this.vong = 1; this.nLuot = 0; this.pha = 'tung'; this.xx = [0, 0]; this.no = null; this.dau = null; this.ngo = null; this.daNgo = 0; this.thang = -1; this.suKien = [];
+      this.luot = 0; this.vong = 1; this.nLuot = 0; this.pha = 'tung'; this.xx = [0, 0]; this.no = null; this.dau = null; this.ngo = null; this.daNgo = 0; this.thang = -1; this.giua = null; this.troi = null; this.suKien = [];
     }
     bao(t, d) { this.suKien.push(Object.assign({ t }, d)); }
     xuc() { return 1 + Math.floor(this.rng() * 6); }
@@ -32,7 +35,7 @@
     tron(khu, i) { return KHU[khu].o.every(o => this.nha[o].chu === i); }
     giaXay(o) { return Math.round(BAN[o].gia * this.c.giaXay / 10) * 10; }
     sot() { return 1 + Math.max(0, Math.ceil((this.vong - this.c.sotTu) / this.c.sotMoi)) * this.c.sotThem; }
-    thue(o, tang = this.nha[o].tang) { const n = this.nha[o], g = BAN[o].gia * this.c.thue; if (n.cam) return 0; return Math.round(g * (tang ? this.c.tang[tang] : n.chu >= 0 && this.tron(BAN[o].khu, n.chu) ? this.c.tron : 1) * this.sot()); }
+    thue(o, tang = this.nha[o].tang) { const n = this.nha[o], g = BAN[o].gia * this.c.thue; if (n.cam) return 0; return Math.round(g * (tang ? this.c.tang[tang] : n.chu >= 0 && this.tron(BAN[o].khu, n.chu) ? this.c.tron : 1) * this.sot() * (this.troi && this.troi.loai === 'trieu' && KHU[BAN[o].khu].vung === 1 ? .5 : 1)); }
     giaTri(o) { const n = this.nha[o], g = BAN[o].gia; return (n.cam ? g - this.tienCam(o) : g) + n.tang * this.giaXay(o); }
     taiSan(i) { return this.ng[i].tien + this.cua(i).reduce((s, o) => s + this.giaTri(o), 0); }
     bac(i) { const t = this.taiSan(i) / this.c.von; return t < 1.15 ? 0 : t < 1.8 ? 1 : t < 3 ? 2 : 3; } // xe đạp, xe máy, ô tô, xe sang
@@ -60,6 +63,12 @@
         if (m.t === 'ngo' && this.daNgo < 2 && this.duocNgo(i, m)) { this.daNgo++; this.ngo = { tu: i, voi: this.nha[m.lay].chu, lay: m.lay, dua: m.dua == null ? null : m.dua, tien: m.tien, ve: this.pha }; this.pha = 'ngo'; this.bao('ngo', this.ngo); return true; }
       }
       if (this.pha === 'tung') { if (m.t === 'nopphat' && p.tu && p.tien >= 50) { p.tien -= 50; p.tu = 0; this.bao('nopphat', { i }); return true; } return m.t === 'tung' ? this.tung(p) : false; }
+      if (this.pha === 'giua') { // đang dừng giữa đường, chọn xong mới đi tiếp
+        const g = this.giua, di = (buoc, gap) => { this.giua = null; this.pha = 'cuoi'; this.toi(p, buoc, 'di', gap, g.sau); return true; };
+        if (g.loai === 'dendo') { if (m.t === 'cho') return di(g.buoc, null); if (m.t !== 'vuot') return false; let q = null; if (this.rng() < .5) { const b = this.bac(i), t = Math.min(p.tien, GAP.congan.tien[b]); p.tien -= t; q = { loai: 'congan', sau: g.sau + 1, tien: t, chu: 'vượt đèn đỏ' }; } this.bao('vuot', { i }); return di(g.buoc + 2, q); }
+        if (g.loai === 'cuop') { if (m.t !== 'duoi') return false; const a = this.xuc(), b = this.xuc(), kip = a === b; if (kip) p.tien += g.tien; this.bao('duoi', { i, a, b, kip, tien: g.tien }); return di(g.buoc, null); }
+        if (m.t !== 'cho' && m.t !== 'thoi') return false; if (m.t === 'cho') p.khach = g.den; this.bao('khach', { i, len: m.t === 'cho', den: g.den }); return di(g.buoc, null);
+      }
       if (this.pha === 'mua') {
         if (m.t === 'mua' && p.tien >= BAN[p.o].gia) { p.tien -= BAN[p.o].gia; this.nha[p.o].chu = i; this.bao('mua', { i, o: p.o, gia: BAN[p.o].gia }); this.pha = 'cuoi'; return true; }
         if (m.t === 'khong') { const ai = []; for (let k = 0; k < this.ng.length; k++) { const q = this.ng[(i + 1 + k) % this.ng.length]; if (!q.thua) ai.push(q.i); } this.dau = { o: p.o, gia: 0, dan: -1, ai, k: 0 }; this.pha = 'dau'; this.bao('dau', { o: p.o }); return true; }
@@ -83,18 +92,32 @@
     }
     tung(p) {
       const a = this.xuc(), b = this.xuc(); this.xx = [a, b]; this.bao('tung', { i: p.i, a, b }); this.pha = 'cuoi';
-      if (p.tu) { if (a === b) { p.tu = 0; this.bao('rakhoi', { i: p.i }); } else if (--p.tu > 0) return true; else { this.bao('rakhoi', { i: p.i }); } p.doi = 0; this.toi(p, a + b, 'di', this.gap(p, a + b)); return true; }
+      if (p.tu) { if (a === b) { p.tu = 0; this.bao('rakhoi', { i: p.i }); } else if (--p.tu > 0) return true; else { this.bao('rakhoi', { i: p.i }); } p.doi = 0; return this.chay(p, a + b); }
       if (a === b && ++p.doi === 3) { this.ketXe(p); return true; }
-      if (a !== b) p.doi = 0; this.toi(p, a + b, 'di', this.gap(p, a + b)); return true;
+      if (a !== b) p.doi = 0; return this.chay(p, a + b);
     }
-    gap(p, buoc) { // đèn đỏ chỉ có ở góc phố, hai loại kia ở giữa đoạn đường
-      if (buoc < 3 || this.rng() >= this.c.gap) return null; const goc = 10 - p.o % 10, coGoc = goc > 0 && goc < buoc, k = this.rng();
-      const loai = coGoc && k < .5 ? 'dendo' : k < .75 ? 'congan' : 'tainan'; let sau = loai === 'dendo' ? goc : 1 + Math.floor(this.rng() * (buoc - 1)); if (loai !== 'dendo' && (p.o + sau) % 10 === 0) sau += sau > 1 ? -1 : 1;
-      const b = this.bac(p.i), tien = Math.min(p.tien, GAP[loai].tien[b]); p.tien -= tien; return { loai, sau, tien, chu: loai === 'congan' ? GAP.congan.chu[b] : '' };
+    chay(p, buoc) {
+      const t = this.troi && this.troi.loai; if (t === 'mua' || t === 'tac' && p.o >= 30) { buoc = Math.ceil(buoc / 2); this.bao('cham', { i: p.i, buoc, vi: t }); }
+      const g = this.gap(p, buoc); if (!g || !['dendo', 'cuop', 'khach'].includes(g.loai)) { this.toi(p, buoc, 'di', g); return true; }
+      this.giua = Object.assign(g, { buoc }); this.pha = 'giua'; this.bao('dung', Object.assign({ i: p.i, tu: p.o }, g)); return true;
     }
-    ketXe(p) { p.o = 10; p.tu = 2; p.doi = 0; this.bao('ketxe', { i: p.i }); }
-    toi(p, buoc, cach = 'di', gap = null) {
-      const tu = p.o; if (buoc > 0 && tu + buoc >= 40) { p.tien += this.c.luong; this.bao('luong', { i: p.i, tien: this.c.luong }); } p.o = (tu + buoc + 40) % 40; this.bao('di', { i: p.i, tu, den: p.o, buoc, cach, gap });
+    gap(p, buoc) { // đèn đỏ chỉ có ở góc phố, các loại kia ở giữa đoạn đường
+      const b = this.bac(p.i), rng = () => this.rng(), giua = () => { let s = 1 + Math.floor(rng() * (buoc - 1)); if ((p.o + s) % 10 === 0) s += s > 1 ? -1 : 1; return s; }, tra = loai => { const t = Math.min(p.tien, GAP[loai].tien[b]); p.tien -= t; return t; };
+      if (buoc >= 3 && b === 1 && this.troi && this.troi.loai === 'mua' && rng() < .35) return { loai: 'chetmay', sau: giua(), tien: tra('chetmay'), chu: '' };
+      if (buoc < 3 || rng() >= this.c.gap) return null; const goc = 10 - p.o % 10; if (goc < buoc && rng() < .5) return { loai: 'dendo', sau: goc, tien: 0 };
+      const ds = ['congan', 'congan', 'tainan', 'tainan', 'damcuoi']; if (p.tien) ds.push('cuop', 'cuop'); if (b === 1 && p.khach == null) ds.push('khach', 'khach', 'khach'); const loai = ds[Math.floor(rng() * ds.length)], sau = giua();
+      if (loai === 'khach') { let den = (p.o + buoc + 4 + Math.floor(rng() * 6)) % 40; if (den % 10 === 0) den++; return { loai, sau, tien: 0, den }; }
+      const tien = tra(loai); if (loai === 'damcuoi') p.lixi = (p.lixi || 0) + tien; return { loai, sau, tien, chu: loai === 'congan' ? GAP.congan.chu[b] : '' };
+    }
+    doiTroi() { // đầu mỗi vòng: hết đợt cũ, hoặc có thể tới đợt mới
+      if (this.troi) { this.bao('tanh', { loai: this.troi.loai }); this.troi = null; return; } if (this.vong < 3 || this.rng() >= this.c.troi) return; const k = Object.keys(TROI), loai = k[Math.floor(this.rng() * k.length)]; this.troi = { loai }; this.bao('troi', { loai });
+      if (loai === 'bao') for (const p of this.con) { const t = Math.min(p.tien, this.cua(p.i).filter(o => KHU[BAN[o].khu].vung === 2).reduce((s, o) => s + 10 + 15 * this.nha[o].tang, 0)); if (t) { p.tien -= t; this.bao('suamai', { i: p.i, tien: t }); } }
+    }
+    ketXe(p) { p.khach = null; p.o = 10; p.tu = 2; p.doi = 0; this.bao('ketxe', { i: p.i }); }
+    toi(p, buoc, cach = 'di', gap = null, bo = 0) {
+      const tu = p.o; if (buoc > 0 && tu + buoc >= 40) { p.tien += this.c.luong; this.bao('luong', { i: p.i, tien: this.c.luong }); } p.o = (tu + buoc + 40) % 40; this.bao('di', { i: p.i, tu, den: p.o, buoc, cach, gap, bo });
+      if (p.khach != null && buoc > 0) { const x = (p.khach - tu + 40) % 40; if (cach === 'xeom') p.khach = null; else if (x && x <= buoc) { const t = x === buoc ? KHACH.dung : KHACH.qua; p.khach = null; p.tien += t; this.bao('khachxuong', { i: p.i, dung: x === buoc, tien: t }); } }
+      if (this.troi && this.troi.loai === 'chonoi' && p.o > 0 && p.o < 10) { p.tien += CHONOI; this.bao('chonoi', { i: p.i, tien: CHONOI }); }
       const o = BAN[p.o], n = this.nha[p.o];
       if (n) { if (n.chu < 0) this.pha = 'mua'; else if (n.chu !== p.i && !n.cam) { const t = this.thue(p.o); this.bao('thue', { i: p.i, chu: n.chu, o: p.o, tien: t }); this.tra(p, t, n.chu); } return; }
       if (o.loai === 'thoicoi') return this.ketXe(p);
@@ -120,11 +143,11 @@
       const p = this.ng[this.luot]; this.daNgo = 0; this.nLuot++;
       if (this.nLuot >= this.c.tranLuot * this.ng.length) { this.pha = 'het'; this.thang = this.giauNhat(); this.bao('thang', { i: this.thang, hetgio: true }); return; }
       if (p.doi && !p.thua && !p.tu && !p.mat) { this.pha = 'tung'; this.bao('them', { i: p.i }); return; }
-      for (;;) { this.luot++; if (this.luot >= this.ng.length) { this.luot = 0; this.vong++; if (this.sot() > 1 && (this.vong - this.c.sotTu - 1) % this.c.sotMoi === 0) this.bao('sot', { he: this.sot() }); } const q = this.ng[this.luot]; if (q.thua) continue; if (q.mat) { q.mat = 0; this.bao('nghi', { i: q.i }); continue; } break; }
-      this.ng[this.luot].doi = 0; this.pha = 'tung'; this.bao('luot', { i: this.luot });
+      for (;;) { this.luot++; if (this.luot >= this.ng.length) { this.luot = 0; this.vong++; this.doiTroi(); if (this.sot() > 1 && (this.vong - this.c.sotTu - 1) % this.c.sotMoi === 0) this.bao('sot', { he: this.sot() }); } const q = this.ng[this.luot]; if (q.thua) continue; if (q.mat) { q.mat = 0; this.bao('nghi', { i: q.i }); continue; } break; }
+      this.ng[this.luot].doi = 0; this.pha = 'tung'; this.bao('luot', { i: this.luot }); const q = this.ng[this.luot]; if (q.lixi) { const t = Math.round(q.lixi * (.5 + this.rng() * 2) / 10) * 10; q.lixi = 0; if (t) { q.tien += t; this.bao('lixi', { i: q.i, tien: t }); } }
     }
-    xem() { const { ng, nha, luot, vong, nLuot, pha, xx, no, dau, ngo, daNgo, thang } = this; return JSON.parse(JSON.stringify({ ng, nha, luot, vong, nLuot, pha, xx, no, dau, ngo, daNgo, thang })); }
+    xem() { const { ng, nha, luot, vong, nLuot, pha, xx, no, dau, ngo, daNgo, thang, giua, troi } = this; return JSON.parse(JSON.stringify({ ng, nha, luot, vong, nLuot, pha, xx, no, dau, ngo, daNgo, thang, giua, troi })); }
     nap(s) { Object.assign(this, JSON.parse(JSON.stringify(s))); return this; }
   }
-  return { CH, VUNG, KHU, BAN, NHA, Van };
+  return { CH, VUNG, KHU, BAN, NHA, GAP, TROI, KHACH, Van };
 });

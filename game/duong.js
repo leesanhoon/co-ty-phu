@@ -19,7 +19,22 @@
     const c = DUONG.csgt = nguoi(0, '#c39a4e', '#b58d45'), mu = new T.Group(), vai = C.mau('#b58d45', .8), den_ = C.mau('#171411', .35);
     const tru = (r1, r2, h, y, m) => { const o = new T.Mesh(new T.CylinderGeometry(r1, r2, h, 24), m); o.position.y = y; o.castShadow = true; mu.add(o); return o; }; tru(.125, .12, .06, 0, den_); tru(.17, .13, .055, .055, vai); const l = tru(.12, .12, .012, -.025, den_); l.scale.set(.9, 1, .75); l.position.z = .075; const sao = new T.Mesh(new T.SphereGeometry(.018, 8, 6), C.mau('#ffc93c', .25, 1)); sao.position.set(0, .03, .13); mu.add(sao); c.mu = mu; c.g.add(mu);
     const gay = new T.Group(); for (let i = 0; i < 5; i++) { const o = new T.Mesh(new T.CylinderGeometry(.022, .022, .11, 10), C.mau(i % 2 ? '#f4f1e8' : '#d0261b', .5)); o.position.y = .02 + i * .11; o.castShadow = true; gay.add(o); } c.gay = gay; c.g.add(gay); c.buoc(0, 0);
-    DUONG.bo = nguoi(2, '#d9a7a0', '#5b6680');
+    DUONG.bo = nguoi(2, '#d9a7a0', '#5b6680'); DUONG.khach = nguoi(0, '#c9683c', '#3b4a6b');
+    const cp = DUONG.cuop = NGUOI.tao(1, '#1b1b1d', '#1b1b1d', '#1b1b1d'); cp.bac(1); cp.g.rotation.order = 'YXZ'; cp.g.visible = false; C.scene.add(cp.g); DUONG.rap = rap();
   }
-  const DUONG = self.DUONG = { dung, den: bat, csgt: null, bo: null };
+  function rap() { // rạp cưới, mặt trước là +Z; hop nhận (x, -z, y)
+    const g = new T.Group(), do_ = C.mau('#b3140f', .6), vang = C.mau('#ffcf5a', .4, .3), trang = C.mau('#fff4ea', .8), hong = C.mau('#f08aa0', .6); g.visible = false; C.scene.add(g);
+    for (const x of [-1.9, 1.9]) for (const z of [-1.1, 1.1]) { C.hop(.09, .09, 2.6, x, z, 1.3, vang, 0, g); }
+    const mai = new T.Mesh(new T.CylinderGeometry(.25, 2.95, .85, 4, 1), trang); mai.geometry.rotateY(Math.PI / 4); mai.scale.z = .62; mai.position.y = 3.02; mai.castShadow = true; g.add(mai);
+    for (const z of [-1.28, 1.28]) for (let i = 0; i < 8; i++) C.hop(.5, .04, .34, -1.79 + i * .511, z, 2.45, i % 2 ? do_ : trang, 0, g);
+    const b = C.chu(['LỄ THÀNH HÔN'], 2.7, .52, { nen: '#b3140f', vien: '#ffcf5a', cao: .7 }); b.position.set(0, 2.08, 1.24); g.add(b);
+    C.hop(3.6, 2.2, .02, 0, 0, .015, do_, 0, g); const cau = new T.SphereGeometry(.13, 14, 10); for (const x of [-1.9, 1.9]) for (let i = 0; i < 9; i++) { const o = new T.Mesh(cau, [hong, trang, do_][i % 3]); o.position.set(x + Math.sin(i * 2.4) * .13, .35 + i * .24, 1.1 + Math.cos(i * 2.4) * .13); o.castShadow = true; g.add(o); }
+    for (const x of [-1.15, 1.15]) { const o = new T.Mesh(new T.CylinderGeometry(.42, .5, .74, 24), do_); o.position.set(x, .37, -.35); o.castShadow = true; g.add(o); const m = new T.Mesh(new T.CylinderGeometry(.44, .44, .03, 24), trang); m.position.set(x, .755, -.35); g.add(m); }
+    g.doi = [[0, '#17181c', '#17181c', -.34], [2, '#fffaf5', '#fffaf5', .34]].map(([l, a, q, x]) => { const p = nguoi(l, a, q); p.g.visible = true; p.g.position.set(x, .02, .75); g.add(p.g); return p; });
+    return g;
+  }
+  function ngoiSau(i) { // khách ngồi sau xe máy của người chơi i
+    const p = NGUOI.tao(0, '#c9683c', '#3b4a6b', '#c9683c'); p.bac(1); p.g.remove(p.xe); p.xe = null; p.banh = []; p.cfg = Object.assign({}, p.cfg, { yen: [0, .92, -.74], tay: [.2, .98, -.3], san: [.2, .4, -.5], nga: .02 }); if (C.dt) p.g.traverse(o => { o.castShadow = false; }); return p;
+  }
+  const DUONG = self.DUONG = { ngoiSau, khach: null, cuop: null, rap: null, dung, den: bat, csgt: null, bo: null };
 })();

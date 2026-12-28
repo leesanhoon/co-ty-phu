@@ -80,6 +80,14 @@ html{-webkit-text-size-adjust:100%}body{overscroll-behavior:none}button,select{t
 
 /* nhà đối thủ phía trước, trong 12 bước */
 #gan{position:fixed;left:20px;display:flex;gap:8px;pointer-events:none}#gan[hidden],body.toan #gan{display:none}
-#gan .the{padding:6px 12px 6px 18px;position:relative;overflow:hidden;font-size:15px;line-height:1.3;white-space:nowrap}#gan .the::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--m)}#gan b,#gan span{display:block}
-@media (max-width:900px),(max-height:500px){#gan{left:var(--l);gap:6px}#gan .the{padding:4px 8px 4px 13px;font-size:13px;border-radius:8px}#gan .the::before{width:6px}}
-@media (max-width:375px){#gan{gap:4px}#gan .the{padding:4px 5px 4px 10px;font-size:12px}}
+#gan .the{padding:6px 12px 6px 29px;position:relative;overflow:hidden;font-size:15px;line-height:1.3;white-space:nowrap}#gan .the::before{content:"";position:absolute;left:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--m)}#gan b,#gan span{display:block}
+@media (max-width:900px),(max-height:500px){#gan{left:var(--l);gap:6px}#gan .the{padding:4px 8px 4px 20px;font-size:13px;border-radius:8px}#gan .the::before{left:6px;top:8px;width:9px;height:9px}}
+@media (max-width:375px){#gan{gap:4px}#gan .the{padding:4px 4px 4px 15px;font-size:12px}#gan .the::before{left:4px;width:8px;height:8px}}
+
+/* đợt trời, khách đang chở */
+#gan{flex-wrap:wrap;right:20px}#gan .tin{background:#34241a;color:#fff3d8;border-color:#f0c04a;padding-left:12px}#gan .tin::before{display:none}
+@media (max-width:900px),(max-height:500px){#gan{right:var(--r)}#gan .tin{padding:4px 10px}#gan .tin b,#gan .tin span{display:inline}#gan .tin b::after{content:": "}}
+@media (max-width:559px){#gan .tin{flex:0 0 100%;white-space:normal}}
+
+/* hai nơi sẽ tới: chia đôi bề ngang, tên dài thì xuống dòng */
+@media (max-width:900px),(max-height:500px){#o dl.toi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}#o dl.toi dd{white-space:normal}}

@@ -116,3 +116,8 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
 - 28/12/2026: Hoon yêu cầu gỡ khỏi Game Hub, chưa muốn công khai qua hub. KHÔNG thêm lại cho tới khi Hoon nói.
 - 28/12/2026 (Hoon): xe dừng chính giữa ô số, người tới trước dạt sang bên. Tới lượt mình thì hiện tối đa 3 căn đối thủ gần nhất phía trước, trong 12 bước; xa hơn không hiện. Kiểm bằng `tools/thu_cho.py`.
 - 28/12/2026 (Hoon): chậm nhịp lại (xe 6,2 m/giây, các quãng nghỉ dài gấp rưỡi, camera tới nơi mới tung). Thêm sự kiện giữa đường: CSGT phạt, đèn đỏ ở góc phố, va người đi bộ phải đền; `gap: .22` mỗi lần đi từ 3 bước, tiền theo bậc xe, không quá tiền đang có. Soi bằng `tools/soi_gap.py [dt]`.
+- 28/12/2026 (Hoon: "làm tất cả các mục đề xuất đi"): thêm 6 nhóm sự kiện, luật ở `game/luat.js`, hình trời và vùng ở `game/troi.js`.
+  - Dừng giữa đường để chọn (pha `giua`): đèn đỏ (chờ, hoặc vượt để đi thêm 2 bước, 50% bị phạt), cướp giật (tung ra đôi thì lấy lại), chở khách (chỉ khi đi xe máy; đúng ô 150 tr, đi ngang 20 tr).
+  - Đám cưới: mừng 20 đến 50 tr theo bậc xe, đầu lượt sau nhận lì xì ngẫu nhiên.
+  - Từ vòng 3, đầu mỗi vòng có 30% ra một đợt, kéo dài một vòng: mưa ngập (nửa số bước, xe máy dễ chết máy), chợ nổi miền Tây (+60 tr khi dừng ở đó), triều cường Sài Gòn (thuê còn một nửa), bão miền Trung (chủ nhà sửa mái), tắc đường Hà Nội (nửa số bước).
+  - `gap` tăng từ .22 lên .3. Soi bằng `tools/soi_moi.py [dt]`, kiểm nút chọn bằng `tools/thu_giua.py`.
