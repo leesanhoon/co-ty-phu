@@ -42,10 +42,10 @@
     if (a.i.length) { const x = new T.Mesh(luoi(a), mDac); x.castShadow = x.receiveShadow = true; cha.add(x); } if (b.i.length) { const x = new T.Mesh(luoi(b), mTrong); x.receiveShadow = true; cha.add(x); }
   }
   // ---------- người qua lại
-  const nguoi = [], tatCa = []; let chan = 0;
-  function them(loai, m, duong, toc) { const p = NGUOI.tao(loai, m); p.bac(-1); p.g.traverse(o => { if (o.isMesh) o.castShadow = !duong; }); C.scene.add(p.g); tatCa.push(p.g); if (duong) { const v = new T.Mesh(new T.CircleGeometry(.34, 20), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false })); v.rotation.x = -Math.PI / 2; v.position.y = .02; p.g.add(v); nguoi.push({ p, duong, toc, t: rd(0, 50) }); } return p; }
+  const nguoi = [], tatCa = [], dungYen = []; let chan = 0;
+  function them(loai, m, duong, toc) { const p = NGUOI.tao(loai, m); p.bac(-1); p.g.traverse(o => { if (o.isMesh) o.castShadow = !duong; }); C.scene.add(p.g); tatCa.push(p.g); if (duong) { const v = new T.Mesh(new T.CircleGeometry(.34, 20), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false })); v.rotation.x = -Math.PI / 2; v.position.y = .02; p.g.add(v); nguoi.push({ p, duong, toc, t: rd(0, 50) }); } else { p.noi = tatCa.length % 2; dungYen.push(p); } return p; }
   const vong = (r, chieu) => t => { const a = t / r * chieu; return [V(Math.cos(a) * r, Math.sin(a) * r, HE + .04), Math.atan2(-Math.sin(a) * chieu, -Math.cos(a) * chieu)]; };
-  function quaLai(k, s, d1, d2) { const A = V(...vt(k, s, d1), HE), B = V(...vt(k, s, d2), HE), D = A.distanceTo(B), h = Math.atan2(B.x - A.x, B.z - A.z); return t => { const q = t % (2 * D), di = q < D, x = di ? q : 2 * D - q, xoay = Math.min(1, (di ? q : q - D) / .5); return [A.clone().lerp(B, x / D), h + (di ? Math.PI * (1 + xoay) : Math.PI * xoay)]; }; }
+  function quaLai(k, s, d1, d2) { const A = V(...vt(k, s, d1), HE), B = V(...vt(k, s, d2), HE), D = A.distanceTo(B), h = Math.atan2(B.x - A.x, B.z - A.z); const N = 1.6; return t => { let q = t % (2 * (D + N)); const ve = q >= D + N; if (ve) q -= D + N; const x = Math.min(q, D), y = Math.max(0, Math.min(1, (q - D - .4) / .9)); return [A.clone().lerp(B, (ve ? D - x : x) / D), h + (ve ? Math.PI : 0) + Math.PI * y * y * (3 - 2 * y), q < D ? 1 : 0]; }; } // tới nơi thì dừng, xoay người rồi mới quay lại
 
   function dung() {
     const tx = anhChung(); mDac = new T.MeshStandardMaterial({ map: tx, roughness: .7 }); mTrong = new T.MeshStandardMaterial({ map: tx, roughness: .9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -65,7 +65,7 @@
     for (let k = 0; k < 4; k++) them((k + 1) % 4, chon(['#3c6e8f', '#5a7d4a', '#7a4a78']), quaLai(k, -17.6, 3.7, 11.6), rd(.85, 1.2));
     di(.01, true); C.R3.shadowMap.needsUpdate = true;
   }
-  function di(dt, het) { chan++; nguoi.forEach((n, i) => { n.t += dt * n.toc; n.no = (n.no || 0) + dt; const [p, r] = n.duong(n.t); n.p.g.position.copy(p); n.p.g.rotation.y = r; if (het || (chan + i) % 2 === 0 && p.distanceToSquared(C.cam.position) < 1600) { n.p.buoc(n.no, n.toc); n.no = 0; } }); }
+  function di(dt, het) { chan++; nguoi.forEach((n, i) => { n.t += dt * n.toc; n.no = (n.no || 0) + dt; const [p, r, v = 1] = n.duong(n.t); n.p.g.position.copy(p); n.p.g.rotation.y = r; if (het || (chan + i) % 2 === 0 && p.distanceToSquared(C.cam.position) < 1600) { n.p.buoc(n.no, n.toc * v); n.no = 0; } }); NGUOI.di(dungYen.filter(p => p.g.position.distanceToSquared(C.cam.position) < 900), dt, C.dt ? 3 : 2); }
   const an = (p, r) => tatCa.forEach(g => { g.visible = !p || g.position.distanceTo(p) > r; }); // tạm ẩn người qua đường đứng gần p
   self.PHO = { dung, di, an };
 })();

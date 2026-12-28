@@ -34,7 +34,7 @@
     return g;
   }
   function ngoiSau(i) { // khách ngồi sau xe máy của người chơi i
-    const p = NGUOI.tao(0, '#c9683c', '#3b4a6b', '#c9683c'); p.bac(1); p.g.remove(p.xe); p.xe = null; p.banh = []; p.cfg = Object.assign({}, p.cfg, { yen: [0, .92, -.74], tay: [.2, .98, -.3], san: [.2, .4, -.5], nga: .02 }); if (C.dt) p.g.traverse(o => { o.castShadow = false; }); return p;
+    const p = NGUOI.tao(0, '#c9683c', '#3b4a6b', '#c9683c'); p.bac(1); p.xe.removeFromParent(); p.xe = null; p.banh = []; p.bo = {}; p.on = false; p.cfg = Object.assign({}, p.cfg, { yen: [0, .92, -.74], tay: [.2, .98, -.3], san: [.2, .4, -.5], nga: .02, chongChan: null }); if (C.dt) p.g.traverse(o => { o.castShadow = false; }); return p;
   }
   const DUONG = self.DUONG = { ngoiSau, khach: null, cuop: null, rap: null, dung, den: bat, csgt: null, bo: null };
 })();

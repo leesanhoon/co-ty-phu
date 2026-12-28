@@ -11,6 +11,6 @@ with sync_playwright() as p:
     a, d = (320, 692) if DT else (640, 360); im = Image.new('RGB', (a * 3, d * 3))
     for n, (i, bac, o, buoc, loai, sau, tien) in enumerate(CA):
         t.evaluate("([i,bac,o,buoc,loai,sau,tien])=>{for(let j=0;j<3;j++)if(j!==i)game.datNg(j,(o+20+j)%40);game.ng[i].bac(bac);window.XG=0;game.gapThu(i,o,buoc,{loai,sau,tien,chu:'thử'}).then(()=>window.XG=1)}", [i, bac, o, buoc, loai, sau, tien])
-        cho = {'congan': "DUONG.csgt.g.visible", 'tainan': "DUONG.bo.g.visible&&DUONG.bo.g.rotation.x<-1.2", 'dendo': "/đèn đỏ/.test(document.querySelector('#bao').innerText)"}[loai]
+        cho = {'congan': "DUONG.csgt.g.visible", 'tainan': "DUONG.bo.g.visible&&DUONG.bo.nga>.9", 'dendo': "/đèn đỏ/.test(document.querySelector('#bao').innerText)"}[loai]
         t.wait_for_function(cho, polling=30); t.evaluate('game.camera(1,true);game.camera(1,true);CANH.ve(.6)'); t.screenshot(path='asset/gap/_.png'); im.paste(Image.open('asset/gap/_.png').convert('RGB').resize((a, d)), (n % 3 * a, n // 3 * d)); t.wait_for_function('window.XG'); t.evaluate("document.querySelector('#bao').innerHTML=''")
     im.save('asset/gap/' + ('dt' if DT else 'may') + '.png'); print('loi', loi[:4]); b.close()
