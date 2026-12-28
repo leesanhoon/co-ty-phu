@@ -112,3 +112,5 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
 - Môi giới: 4 giọng nữ theo vùng (VieNeu), lời trong `game/loi.js`, thu bằng `tools/thu_giong.py`. Chưa có môi giới nam.
 - Đời phố trong `game/pho.js`: vết ố, cục nóng, cửa sổ, chữ sơn, quán cóc, xe đậu, người qua lại, đồi mít.
 - Chưa làm: vest/áo dài gấm cho bậc đại gia, trả giá, sự kiện vùng.
+
+- 28/12/2026: Hoon yêu cầu gỡ khỏi Game Hub, chưa muốn công khai qua hub. KHÔNG thêm lại cho tới khi Hoon nói.
