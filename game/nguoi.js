@@ -38,7 +38,7 @@
           diffuseColor.rgb = mix(diffuseColor.rgb, cAo * pow(min(sang / ra, 1.25), 2.2), a); diffuseColor.rgb = mix(diffuseColor.rgb, cQuan * pow(min(sang / rq, 1.25), 2.2), q); }`); };
     m.customProgramCacheKey = () => 'vai' + K; return u;
   }
-  function tao(loai, mau) {
+  function tao(loai, mau, quan) {
     const L = LOAI[loai % LOAI.length], g = new T.Group(), than = new T.Group(), ng = T.SkeletonUtils.clone(CANH.kho[L.id]); than.add(ng); g.add(than); const X = {}, goc = [], ngon = [], doVai = [];
     ng.traverse(o => { if (o.isBone) { goc.push([o, o.quaternion.clone(), o.position.clone()]); for (const k in XUONG) if (!X[k] && XUONG[k].test(o.name)) X[k] = o; const f = /(?:Index|Middle|Ring|Pinky)([123])_|^(?:index|middle|ring|pinky)_0([123])_/.exec(o.name); if (f) ngon.push([o, +(f[1] || f[2])]); } if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (L.id !== 'ng_nam1' || /Top|Bottom/.test(o.material.name)) doVai.push(vai(o, KIEU[L.id])); } });
     for (const k in XUONG) if (!X[k]) throw Error(L.id + ' thiếu xương ' + k);
@@ -46,7 +46,7 @@
     p.bac = b => {
       if (b === p.b) return; if (p.xe) g.remove(p.xe); p.b = b; p.cfg = XE[b]; p.xe = null; p.banh = [];
       if (p.cfg) { p.xe = CANH.kho[p.cfg.id].clone(true); p.xe.scale.multiplyScalar(p.cfg.co); p.xe.traverse(o => { if (/^banh/.test(o.name)) p.banh.push(o); if (o.isMesh && /^(CarPaint|Paint)$/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(mau); } }); g.add(p.xe); }
-      const d = DO[loai % LOAI.length][Math.max(0, b)]; for (const u of doVai) { u.cAo.value.set(b < 0 ? mau : d[0]); u.cQuan.value.set(d[1]); } p.buoc(0, 0);
+      const d = DO[loai % LOAI.length][Math.max(0, b)]; for (const u of doVai) { u.cAo.value.set(b < 0 ? mau : d[0]); u.cQuan.value.set(quan || d[1]); } p.buoc(0, 0);
     };
     p.buoc = (dt, toc) => {
       p.pha += dt * toc; for (const [o, q, t] of goc) { o.quaternion.copy(q); o.position.copy(t); } than.position.set(0, 0, 0); g.updateWorldMatrix(true, true);
@@ -62,6 +62,9 @@
       } else { // đứng hoặc đi bộ
         if (p.khoe) { toc = 0; than.position.set((p.b > 1 ? 1.45 : .75) * (p.khoe < 0 ? -1 : 1), 0, p.b > 1 ? .5 : .1); g.updateWorldMatrix(true, true); }
         const a = p.pha * 4.2, m = toc > .05 ? 1 : 0; for (const [k, s] of [['T', 1], ['P', -1]]) { const w = Math.sin(a) * s * m; huong(X['vai' + k], X['khuyu' + k], H(s * .14, -1, -w * .4)); huong(X['khuyu' + k], X['tay' + k], H(s * .06, -1, -w * .4 + .18)); huong(X['dui' + k], X['goi' + k], H(s * .04, -1, w * .5)); huong(X['goi' + k], X['chan' + k], H(0, -1, w * .5 - Math.max(0, Math.cos(a) * s) * .6 * m)); huong(X['chan' + k], X['mui' + k], H(0, -.35, 1)); }
+        if (p.gio) { huong(X.vaiP, X.khuyuP, H(-.75, .1, .55)); huong(X.khuyuP, X.tayP, H(-.35, .8, .45)); } // giơ tay phải ra hiệu dừng
+        if (p.mu) { p.mu.position.copy(g.worldToLocal(vt(X.dau))); p.mu.position.y += .17; p.mu.position.z += .02; }
+        if (p.gay) { p.gay.position.copy(g.worldToLocal(vt(X.tayP))); p.gay.rotation.set(p.gio ? .25 : 2.6, 0, p.gio ? .15 : 0); }
       }
     };
     p.bac(0); return p;

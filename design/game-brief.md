@@ -115,3 +115,4 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
 
 - 28/12/2026: Hoon yêu cầu gỡ khỏi Game Hub, chưa muốn công khai qua hub. KHÔNG thêm lại cho tới khi Hoon nói.
 - 28/12/2026 (Hoon): xe dừng chính giữa ô số, người tới trước dạt sang bên. Tới lượt mình thì hiện tối đa 3 căn đối thủ gần nhất phía trước, trong 12 bước; xa hơn không hiện. Kiểm bằng `tools/thu_cho.py`.
+- 28/12/2026 (Hoon): chậm nhịp lại (xe 6,2 m/giây, các quãng nghỉ dài gấp rưỡi, camera tới nơi mới tung). Thêm sự kiện giữa đường: CSGT phạt, đèn đỏ ở góc phố, va người đi bộ phải đền; `gap: .22` mỗi lần đi từ 3 bước, tiền theo bậc xe, không quá tiền đang có. Soi bằng `tools/soi_gap.py [dt]`.

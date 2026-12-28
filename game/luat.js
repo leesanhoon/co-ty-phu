@@ -2,7 +2,7 @@
    Dùng: const v = new Van(['A','B'], {rng}); v.lam(ai, {t:'tung'}) -> true/false; v.suKien = những gì vừa xảy ra. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.LUAT = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const CH = { von: 1500, luong: 200, thue: .08, tron: 2, tang: [1, 4, 9, 16, 22], giaXay: .5, cam: .5, laiCam: .1, banLai: .5, buoc: 10, sotTu: 15, sotMoi: 3, sotThem: .25, tranLuot: 400 };
+  const CH = { von: 1500, luong: 200, thue: .08, tron: 2, tang: [1, 4, 9, 16, 22], giaXay: .5, cam: .5, laiCam: .1, banLai: .5, gap: .22, buoc: 10, sotTu: 15, sotMoi: 3, sotThem: .25, tranLuot: 400 };
   const VUNG = ['Miền Tây', 'Sài Gòn', 'Miền Trung', 'Hà Nội'];
   const KHU = [['Dãy trọ Thầy Ba Gà', 0, 2, 80], ['Trại Rắn Miệt Vườn', 0, 2, 60], ['Nhà Vườn Bô Lão', 0, 3, 100], ['Hẻm Bánh Mì Píu', 1, 2, 220], ['Phòng Thu Cảm Cúm', 1, 2, 320], ['Biệt Thự Mê Xe', 1, 3, 260],
     ['Đồi Mít Ướt', 2, 3, 160], ['Xóm 10 Cúp', 2, 4, 200], ['Hầm Bom Xịt', 3, 2, 220], ['Xóm Nhím Gáy', 3, 2, 320], ['Khu phố An Liểng', 3, 3, 260]].map(([ten, vung, so, gia], i) => ({ i, ten, vung, so, gia, o: [] }));
@@ -14,6 +14,9 @@
   const NHA = BAN.map((o, i) => o.loai === 'nha' ? i : -1).filter(i => i >= 0);
   const LOC = [['Trúng số giải khuyến khích', 50], ['Trúng số giải ba', 100], ['Trúng độc đắc', 200], ['Vé trật, mất tiền vé', -20], ['Bán được chậu mai', 80], ['Khao cả xóm vì trúng số', -60], ['Thưởng Tết', 120], ['Vé số bị ướt', -10]];
   const BOI = [['Quẻ tốt, về xuất phát', 'di', 0], ['Quẻ động, tiến 3 bước', 'buoc', 3], ['Quẻ trễ, lùi 3 bước', 'buoc', -3], ['Hao tài, sửa nhà theo số tầng', 'sua', 25], ['Quý nhân cho tiền', 'tien', 100], ['Mất tiền giải hạn', 'tien', -80], ['Sinh nhật, mỗi người mừng 20', 'moi', 20], ['Đi vào giờ cao điểm, mắc kẹt xe', 'ket', 0]];
+
+  // Sự kiện giữa đường khi tung xúc xắc: tiền theo bậc xe [xe đạp, xe máy, ô tô, xe sang], không bao giờ quá tiền đang có
+  const GAP = { congan: { tien: [20, 40, 70, 100], chu: ['đi ngược chiều', 'quên đội mũ bảo hiểm', 'chạy quá tốc độ', 'lấn làn'] }, dendo: { tien: [0, 0, 0, 0] }, tainan: { tien: [30, 50, 80, 120] } };
 
   class Van {
     constructor(ten, opt = {}) {
@@ -80,13 +83,18 @@
     }
     tung(p) {
       const a = this.xuc(), b = this.xuc(); this.xx = [a, b]; this.bao('tung', { i: p.i, a, b }); this.pha = 'cuoi';
-      if (p.tu) { if (a === b) { p.tu = 0; this.bao('rakhoi', { i: p.i }); } else if (--p.tu > 0) return true; else { this.bao('rakhoi', { i: p.i }); } p.doi = 0; this.toi(p, a + b); return true; }
+      if (p.tu) { if (a === b) { p.tu = 0; this.bao('rakhoi', { i: p.i }); } else if (--p.tu > 0) return true; else { this.bao('rakhoi', { i: p.i }); } p.doi = 0; this.toi(p, a + b, 'di', this.gap(p, a + b)); return true; }
       if (a === b && ++p.doi === 3) { this.ketXe(p); return true; }
-      if (a !== b) p.doi = 0; this.toi(p, a + b); return true;
+      if (a !== b) p.doi = 0; this.toi(p, a + b, 'di', this.gap(p, a + b)); return true;
+    }
+    gap(p, buoc) { // đèn đỏ chỉ có ở góc phố, hai loại kia ở giữa đoạn đường
+      if (buoc < 3 || this.rng() >= this.c.gap) return null; const goc = 10 - p.o % 10, coGoc = goc > 0 && goc < buoc, k = this.rng();
+      const loai = coGoc && k < .5 ? 'dendo' : k < .75 ? 'congan' : 'tainan'; let sau = loai === 'dendo' ? goc : 1 + Math.floor(this.rng() * (buoc - 1)); if (loai !== 'dendo' && (p.o + sau) % 10 === 0) sau += sau > 1 ? -1 : 1;
+      const b = this.bac(p.i), tien = Math.min(p.tien, GAP[loai].tien[b]); p.tien -= tien; return { loai, sau, tien, chu: loai === 'congan' ? GAP.congan.chu[b] : '' };
     }
     ketXe(p) { p.o = 10; p.tu = 2; p.doi = 0; this.bao('ketxe', { i: p.i }); }
-    toi(p, buoc, cach = 'di') {
-      const tu = p.o; if (buoc > 0 && tu + buoc >= 40) { p.tien += this.c.luong; this.bao('luong', { i: p.i, tien: this.c.luong }); } p.o = (tu + buoc + 40) % 40; this.bao('di', { i: p.i, tu, den: p.o, buoc, cach });
+    toi(p, buoc, cach = 'di', gap = null) {
+      const tu = p.o; if (buoc > 0 && tu + buoc >= 40) { p.tien += this.c.luong; this.bao('luong', { i: p.i, tien: this.c.luong }); } p.o = (tu + buoc + 40) % 40; this.bao('di', { i: p.i, tu, den: p.o, buoc, cach, gap });
       const o = BAN[p.o], n = this.nha[p.o];
       if (n) { if (n.chu < 0) this.pha = 'mua'; else if (n.chu !== p.i && !n.cam) { const t = this.thue(p.o); this.bao('thue', { i: p.i, chu: n.chu, o: p.o, tien: t }); this.tra(p, t, n.chu); } return; }
       if (o.loai === 'thoicoi') return this.ketXe(p);
