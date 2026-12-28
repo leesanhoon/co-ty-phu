@@ -17,7 +17,13 @@
   const cho = o => { const k = Math.floor(o / 10), j = o % 10; return j ? { k, s: SDAY[j - 1], ben: j === 3 || j === 7 ? -1 : 1 } : { k, s: -NUA, ben: 0 }; };
   let R3, scene, cam, mat = {}, tex, kho = {}, ds = {}, lo = {}, nang, nuocs = [], post, gio = 0, tuongNhom, opt;
   const kv = {};
-  const van = (t, k) => { const id = t + k; if (!kv[id]) { const x = kv[id] = tex.load('tex/' + t + '_' + k + '.webp'); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 8; if (k === 'mau') x.colorSpace = T.SRGBColorSpace; } return kv[id]; };
+  // ---------- điện thoại: thu nhỏ ảnh ngay khi nạp để không tràn bộ nhớ
+  async function thuAnh(goc) {
+    const ds = new Map(); goc.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image) ds.set(t.source, Math.max(ds.get(t.source) || 0, k === 'map' ? 512 : 256)); } });
+    for (const [s, max] of ds) { const a = s.data, k = max / Math.max(a.width, a.height); if (!(k < 1)) continue; const w = Math.max(1, Math.round(a.width * k)), h = Math.max(1, Math.round(a.height * k)); try { s.data = await createImageBitmap(a, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { s.data = veNho(a, w, h); } a.close && a.close(); }
+  }
+  const veNho = (a, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(a, 0, 0, w, h); return c; };
+  const van = (t, k) => { const id = t + k; if (!kv[id]) { const x = kv[id] = tex.load('tex/' + t + '_' + k + '.webp', x => { const a = x.image, q = (k === 'mau' ? 512 : 256) / a.width; if (opt.dt && q < 1) { x.source.data = veNho(a, Math.round(a.width * q), Math.round(a.height * q)); x.needsUpdate = true; } }); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 8; if (k === 'mau') x.colorSpace = T.SRGBColorSpace; } return kv[id]; };
   function vanMat(t, nhuom, lap) {
     const id = t + nhuom + (lap || ''); if (mat[id]) return mat[id]; const f = k => { let x = van(t, k); if (lap) { x = x.clone(); x.repeat.set(lap[0], lap[1]); } return x; };
     const m = mat[id] = new T.MeshStandardMaterial({ map: f('mau'), normalMap: f('loi'), roughnessMap: f('nham'), roughness: 1 }); m.color.setRGB(nhuom[0], nhuom[1], nhuom[2]); return m;
@@ -26,7 +32,7 @@
   function hop(w, d, h, x, y, z, m, goc = 0, cha = scene) { const o = new T.Mesh(kho_hop, m); o.scale.set(w, h, d); o.position.copy(V(x, y, z)); o.rotation.y = goc * R; o.castShadow = o.receiveShadow = true; cha.add(o); return o; }
   const kho_hop = new T.BoxGeometry(1, 1, 1);
   function chu(ds_, w, h, o = {}) { // bảng chữ vẽ bằng canvas; ds_: các dòng
-    const px = o.px || 128, c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px); const g = c.getContext('2d');
+    const px = (o.px || 128) * (opt.dt ? .6 : 1), c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px); const g = c.getContext('2d');
     if (o.nen) { g.fillStyle = o.nen; g.fillRect(0, 0, c.width, c.height); } if (o.vien) { g.strokeStyle = o.vien; g.lineWidth = px * .05; g.strokeRect(px * .04, px * .04, c.width - px * .08, c.height - px * .08); }
     const n = ds_.length, H = c.height / n, F = q => { g.font = `800 ${q}px "Be Vietnam Pro"`; };
     ds_.forEach((t, i) => { // co chữ theo khung thật để không cắt dấu
@@ -45,7 +51,8 @@
   }
   async function napMau(tien) {
     const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); let n = 0;
-    await Promise.all(TEN.map(async t => { const g = (await l.loadAsync('models/' + t + '.glb')).scene; g.updateMatrixWorld(true); const son = { sg1: '#ffe9bf', sg2: '#cfe6dc', sg3: '#ffd9c6', sg4: '#dfe6f2' }[t]; g.traverse(o => { if (o.isMesh) { o.material = suaMat(o.material); if (son && !o.material.userData.son) { o.material.color.multiply(new T.Color(son)); o.material.userData.son = 1; } o.castShadow = o.receiveShadow = true; } }); kho[t] = g; tien && tien(++n / TEN.length); }));
+    const cho_ = TEN.slice(), tho = async () => { while (cho_.length) await motMau(cho_.shift()); }, motMau = async t => { const g = (await l.loadAsync('models/' + t + '.glb')).scene; if (opt.dt) await thuAnh(g); g.updateMatrixWorld(true); const son = { sg1: '#ffe9bf', sg2: '#cfe6dc', sg3: '#ffd9c6', sg4: '#dfe6f2' }[t]; g.traverse(o => { if (o.isMesh) { o.material = suaMat(o.material); if (son && !o.material.userData.son) { o.material.color.multiply(new T.Color(son)); o.material.userData.son = 1; } o.castShadow = o.receiveShadow = true; } }); kho[t] = g; tien && tien(++n / TEN.length); };
+    await Promise.all(Array.from({ length: opt.dt ? 5 : TEN.length }, tho));
   }
   function cayDa() { // cây tán tròn: thân + các tấm lá, pháp tuyến hướng ra ngoài để tán sáng đều
     let sd = 11; const rd = (a, b) => { sd = sd * 16807 % 2147483647; return a + sd / 2147483647 * (b - a); };
@@ -161,15 +168,17 @@
   }
 
   async function nap(cv, o = {}) {
-    opt = o; R3 = new T.WebGLRenderer({ canvas: cv, antialias: !!o.nhe, powerPreference: 'high-performance' }); R3.setPixelRatio(Math.min(devicePixelRatio || 1, o.nhe ? 1 : 1.5)); R3.shadowMap.enabled = true; R3.shadowMap.type = T.PCFShadowMap; R3.shadowMap.autoUpdate = false; R3.shadowMap.needsUpdate = true; R3.toneMapping = T.AgXToneMapping; R3.toneMappingExposure = 1.25;
+    opt = o; R3 = new T.WebGLRenderer({ canvas: cv, antialias: !!o.nhe, powerPreference: 'high-performance' }); R3.setPixelRatio(Math.min(devicePixelRatio || 1, o.dt ? 1.75 : o.nhe ? 1 : 1.5)); R3.shadowMap.enabled = true; R3.shadowMap.type = T.PCFShadowMap; R3.shadowMap.autoUpdate = false; R3.shadowMap.needsUpdate = true; R3.toneMapping = T.AgXToneMapping; R3.toneMappingExposure = 1.25;
     scene = new T.Scene(); cam = new T.PerspectiveCamera(50, 1, .15, 420); tex = new T.TextureLoader(); scene.fog = new T.Fog('#c3d3de', 70, 230);
     await Promise.all([document.fonts.load('800 40px "Be Vietnam Pro"', 'ĐỒI MÍT ƯỚT'), napMau(o.tien)]); cayDa();
     const h = await new T.HDRLoader().loadAsync('tex/troi.hdr'); h.mapping = T.EquirectangularReflectionMapping; scene.background = scene.environment = h; scene.environmentIntensity = .75;
-    nang = new T.DirectionalLight('#ffe2b8', 3.4); nang.position.copy(V(-32, -27, 49)); nang.castShadow = true; const s = nang.shadow; s.mapSize.set(4096, 4096); Object.assign(s.camera, { left: -52, right: 52, top: 52, bottom: -52, near: 1, far: 170 }); s.bias = -.0004; s.normalBias = .04; scene.add(nang, nang.target);
+    nang = new T.DirectionalLight('#ffe2b8', 3.4); nang.position.copy(V(-32, -27, 49)); nang.castShadow = true; const s = nang.shadow; s.mapSize.set(o.dt ? 2048 : 4096, o.dt ? 2048 : 4096); Object.assign(s.camera, { left: -52, right: 52, top: 52, bottom: -52, near: 1, far: 170 }); s.bias = -.0004; s.normalBias = .04; scene.add(nang, nang.target);
     dungCanh(); for (const q of L.NHA) nha(q, -1, 0, false);
     if (!o.nhe) { const P = T.PP; R3.toneMapping = T.NoToneMapping; const C = new P.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: 0 }); C.addPass(new P.RenderPass(scene, cam)); const ao = new T.N8AOPostPass(scene, cam, innerWidth, innerHeight); Object.assign(ao.configuration, { aoRadius: 1.1, distanceFalloff: .6, intensity: 2.6, halfRes: true, gammaCorrection: false }); ao.setQualityMode('Medium'); C.addPass(ao); const tm = new P.ToneMappingEffect({ mode: P.ToneMappingMode.AGX }), sang = new P.BrightnessContrastEffect({ brightness: .03, contrast: .16 }), hs = new P.HueSaturationEffect({ saturation: .16 }); C.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: .35, luminanceThreshold: 1, mipmapBlur: true }), tm, sang, hs)); C.addPass(new P.EffectPass(cam, new P.SMAAEffect({ preset: P.SMAAPreset.HIGH }))); post = C; R3.toneMappingExposure = 1.35; }
     const co = () => { const w = innerWidth, h_ = innerHeight; R3.setSize(w, h_, false); cam.aspect = w / h_; cam.updateProjectionMatrix(); post && post.setSize(w, h_, false); }; addEventListener('resize', co); co();
+    if (o.dt) nhip = PACE({ get: () => R3.getPixelRatio(), set: k => { R3.setPixelRatio(k); co(); }, min: .8 });
   }
-  function ve(dt) { gio += dt; if (songMap) songMap.offset.set(gio * .012, gio * .008); for (const o in lo) { const n = lo[o]; if (Math.abs(n.cao - n.dich) > .001) { n.cao += (n.dich - n.cao) * Math.min(1, dt * 3.5); R3.shadowMap.needsUpdate = true; } n.than.position.y = n.cao; n.tangs.position.y = n.cao - n.dich; } post ? post.render(dt) : R3.render(scene, cam); }
-  self.CANH = { dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
+  let nhip = null, choBong = 9, noBong = false; // điện thoại: vẽ lại bóng tối đa 2 lần mỗi giây
+  function ve(dt, that) { gio += dt; if (nhip && that) nhip.tick(that); if (songMap) songMap.offset.set(gio * .012, gio * .008); for (const o in lo) { const n = lo[o]; if (Math.abs(n.cao - n.dich) > .001) { n.cao += (n.dich - n.cao) * Math.min(1, dt * 3.5); R3.shadowMap.needsUpdate = true; } n.than.position.y = n.cao; n.tangs.position.y = n.cao - n.dich; } if (opt.dt) { const M = R3.shadowMap; choBong += dt; noBong = noBong || M.needsUpdate; M.needsUpdate = noBong && choBong > .5; if (M.needsUpdate) { choBong = 0; noBong = false; } } post ? post.render(dt) : R3.render(scene, cam); }
+  self.CANH = { get dt() { return !!(opt && opt.dt); }, get nhip() { return nhip; }, dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
 })();

@@ -5,7 +5,7 @@
 - Chơi giống Đánh Cờ: đấu với máy, chung một máy, mời bạn qua link. 2-4 người.
 - Cảnh: Xuyên Việt, mỗi cạnh một vùng, đi từ Nam ra Bắc: miền Tây, Sài Gòn, miền Trung, Hà Nội.
 - Quân đi: chỉ chọn nhân vật (cô áo dài, chú xe ôm, bà bán hàng, anh doanh nhân); xe đổi theo tài sản.
-- Thiết bị: chỉ máy tính, ưu tiên hình đẹp.
+- Thiết bị: máy tính (hình đầy đủ) và điện thoại, cầm dọc hoặc ngang (tự dùng bản nhẹ). Hoon yêu cầu thêm điện thoại 28/12/2026.
 
 ## Quy trình (Hoon chốt 27/12/2026: xem mockup trước, làm chỉn chu theo từng cổng như hãng lớn)
 Chưa qua cổng trước thì không làm cổng sau.
