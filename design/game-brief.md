@@ -121,3 +121,4 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
   - Đám cưới: mừng 20 đến 50 tr theo bậc xe, đầu lượt sau nhận lì xì ngẫu nhiên.
   - Từ vòng 3, đầu mỗi vòng có 30% ra một đợt, kéo dài một vòng: mưa ngập (nửa số bước, xe máy dễ chết máy), chợ nổi miền Tây (+60 tr khi dừng ở đó), triều cường Sài Gòn (thuê còn một nửa), bão miền Trung (chủ nhà sửa mái), tắc đường Hà Nội (nửa số bước).
   - `gap` tăng từ .22 lên .3. Soi bằng `tools/soi_moi.py [dt]`, kiểm nút chọn bằng `tools/thu_giua.py`.
+- 28/12/2026 (Hoon: "làm các thứ còn thiếu đi"): đám cưới dùng mẫu có sẵn, chú rể `q_doanhnhan` (gi lê, cà vạt), cô dâu `q_aodai` (áo dài đỏ). Tham số `?troi=mua|bao|trieu|tac|chonoi` ép đợt trời để đo; `DOT="mua bao" tools/do_rtx.sh` đo nhiều đợt một lần, `tools/do_nang.py` đếm khối lượng vẽ ở bản điện thoại.

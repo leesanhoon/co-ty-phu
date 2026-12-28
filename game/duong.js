@@ -27,10 +27,10 @@
     for (const x of [-1.9, 1.9]) for (const z of [-1.1, 1.1]) { C.hop(.09, .09, 2.6, x, z, 1.3, vang, 0, g); }
     const mai = new T.Mesh(new T.CylinderGeometry(.25, 2.95, .85, 4, 1), trang); mai.geometry.rotateY(Math.PI / 4); mai.scale.z = .62; mai.position.y = 3.02; mai.castShadow = true; g.add(mai);
     for (const z of [-1.28, 1.28]) for (let i = 0; i < 8; i++) C.hop(.5, .04, .34, -1.79 + i * .511, z, 2.45, i % 2 ? do_ : trang, 0, g);
-    const b = C.chu(['LỄ THÀNH HÔN'], 2.7, .52, { nen: '#b3140f', vien: '#ffcf5a', cao: .7 }); b.position.set(0, 2.08, 1.24); g.add(b);
-    C.hop(3.6, 2.2, .02, 0, 0, .015, do_, 0, g); const cau = new T.SphereGeometry(.13, 14, 10); for (const x of [-1.9, 1.9]) for (let i = 0; i < 9; i++) { const o = new T.Mesh(cau, [hong, trang, do_][i % 3]); o.position.set(x + Math.sin(i * 2.4) * .13, .35 + i * .24, 1.1 + Math.cos(i * 2.4) * .13); o.castShadow = true; g.add(o); }
+    const b = C.chu(['LỄ THÀNH HÔN'], 2.7, .52, { nen: '#b3140f', vien: '#ffcf5a', cao: .7 }); b.position.set(0, 2.5, 1.34); g.add(b);
+    C.hop(3.6, 2.2, .05, 0, 0, .025, do_, 0, g); const cau = new T.SphereGeometry(.13, 14, 10); for (const x of [-1.9, 1.9]) for (let i = 0; i < 9; i++) { const o = new T.Mesh(cau, [hong, trang, do_][i % 3]); o.position.set(x + Math.sin(i * 2.4) * .13, .35 + i * .24, 1.1 + Math.cos(i * 2.4) * .13); o.castShadow = true; g.add(o); }
     for (const x of [-1.15, 1.15]) { const o = new T.Mesh(new T.CylinderGeometry(.42, .5, .74, 24), do_); o.position.set(x, .37, -.35); o.castShadow = true; g.add(o); const m = new T.Mesh(new T.CylinderGeometry(.44, .44, .03, 24), trang); m.position.set(x, .755, -.35); g.add(m); }
-    g.doi = [[0, '#17181c', '#17181c', -.34], [2, '#fffaf5', '#fffaf5', .34]].map(([l, a, q, x]) => { const p = nguoi(l, a, q); p.g.visible = true; p.g.position.set(x, .02, .75); g.add(p.g); return p; });
+    for (const [t, x] of [['q_doanhnhan', -.38], ['q_aodai', .38]]) { const p = new T.Group(); p.add(C.ban(t)); p.position.set(x, .05, .75); g.add(p); } // chú rể vest, cô dâu áo dài
     return g;
   }
   function ngoiSau(i) { // khách ngồi sau xe máy của người chơi i

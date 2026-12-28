@@ -20,4 +20,8 @@ echo "may nha san sang sau $((SECONDS - t0))s"; trap ngu EXIT
 for i in 1 2 3; do timeout 40 scp -q $D/lockpc.ps1 $D/screenoff.ps1 gamepc: && break; sleep 5; done
 timeout 60 ssh -n gamepc "powershell -NoProfile -ExecutionPolicy Bypass -File lockpc.ps1"; c=$?; echo "khoa: $c"; [ $c = 0 ] || { echo "CO NGUOI DUNG hoac chua khoa duoc"; exit 3; }
 timeout 60 ssh -n gamepc "powershell -NoProfile -ExecutionPolicy Bypass -File screenoff.ps1"; echo "tat man: $?"
-PW_DIR=~/projects/seal-strike/tools bash $W "$url" "$out" "$keys" "$secs"; echo "DO_EXIT=$?"
+# DOT="mua bao": đo thêm từng đợt trời trong cùng một lần đánh thức, mỗi đợt một thư mục con
+for d in khong ${DOT:-}; do
+  u=$url; [ $d = khong ] || u="$url?troi=$d"; echo "== $d"
+  PW_DIR=~/projects/seal-strike/tools bash $W "$u" "$out/$d" "$keys" "$secs"; echo "DO_EXIT=$?"
+done
