@@ -114,3 +114,4 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
 - Chưa làm: vest/áo dài gấm cho bậc đại gia, trả giá, sự kiện vùng.
 
 - 28/12/2026: Hoon yêu cầu gỡ khỏi Game Hub, chưa muốn công khai qua hub. KHÔNG thêm lại cho tới khi Hoon nói.
+- 28/12/2026 (Hoon): xe dừng chính giữa ô số, người tới trước dạt sang bên. Tới lượt mình thì hiện tối đa 3 căn đối thủ gần nhất phía trước, trong 12 bước; xa hơn không hiện. Kiểm bằng `tools/thu_cho.py`.

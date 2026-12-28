@@ -12,9 +12,18 @@
   // ---------- vị trí trên đường
   function diem(o, i) { const c = CANH.cho(o), d = LAN[i]; return c.ben ? { p: CANH.V(...CANH.vt(c.k, c.s, d), 0), k: c.k } : { p: CANH.V(...CANH.vt(c.k, -(CANH.NUA + d), d), 0), k: c.k }; }
   const huongK = k => (CANH.gocDi(k) + 180) * R;
-  function datNg(i, o) { const d = diem(o, i), g = ng[i].g; g.position.copy(d.p); g.rotation.y = huongK(d.k); CANH.R3.shadowMap.needsUpdate = true; }
+  // chỗ đứng: người tới sau cùng vào chính giữa ô số, ai đã đứng đó thì dạt sang nửa đường bên kia
+  let oDung = [], toiLuc = [], demToi = 0;
+  function choDung(i) {
+    const o = oDung[i], c = CANH.cho(o), ds = ng.map((_, j) => j).filter(j => oDung[j] === o && !H.ng[j].thua || j === i);
+    if (!c.ben) { const d = [[0], [1, -1], [1.95, 0, -1.95], LAN][ds.length - 1][ds.indexOf(i)]; return { p: CANH.V(...CANH.vt(c.k, -(CANH.NUA + d), d), 0), k: c.k }; }
+    const j = ds.sort((a, b) => toiLuc[b] - toiLuc[a]).indexOf(i); return { p: CANH.V(...CANH.vt(c.k, c.s - (j === 3 ? 2.6 : 0), [1.5, -.45, -2.4, -2.4][j] * c.ben), 0), k: c.k };
+  }
+  function toi(i, o) { oDung[i] = o; toiLuc[i] = ++demToi; }
+  function datNg(i, o) { toi(i, o); ng.forEach((p, j) => { if (oDung[j] == null) return; const d = choDung(j); p.g.position.copy(d.p); if (j === i) p.g.rotation.y = huongK(d.k); }); CANH.R3.shadowMap.needsUpdate = true; }
+  function nhuongCho(i) { ng.forEach((p, j) => { if (j === i || oDung[j] == null || H.ng[j].thua) return; const a = p.g.position.clone(), b = choDung(j).p; if (a.distanceTo(b) > .01) chay(.6, x => { p.g.position.lerpVectors(a, b, em(x)); CANH.R3.shadowMap.needsUpdate = true; }); }); }
   async function di(i, tu, buoc) {
-    const P = [diem(tu, i)], n = Math.abs(buoc), h = Math.sign(buoc); for (let j = 1; j <= n; j++) P.push(diem((tu + j * h + 40) % 40, i));
+    const P = [{ p: ng[i].g.position.clone() }], n = Math.abs(buoc), h = Math.sign(buoc); for (let j = 1; j < n; j++) P.push(diem((tu + j * h + 40) % 40, i)); toi(i, (tu + buoc + 40) % 40); if (n) P.push(choDung(i)); nhuongCho(i);
     const S = [0]; for (let j = 1; j < P.length; j++) S.push(S[j - 1] + P[j].p.distanceTo(P[j - 1].p)); const D = S[n], g = ng[i].g; let truoc = 0, j = 1; if (!D) return; AM.xe(ng[i].b, true);
     await chay(Math.max(1.1, D / 8.5), (x, dt) => { const s = em(x) * D; while (j < n && S[j] < s) j++; const a = P[j - 1], b = P[j]; g.position.lerpVectors(a.p, b.p, (s - S[j - 1]) / (S[j] - S[j - 1] || 1));
       let r = Math.atan2(b.p.x - a.p.x, b.p.z - a.p.z) + (h < 0 ? Math.PI : 0) - g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); g.rotation.y += r * Math.min(1, dt * 9); ng[i].buoc(1, (s - truoc) * h); truoc = s; CANH.R3.shadowMap.needsUpdate = true; });
@@ -60,14 +69,14 @@
   }
   function nhaSync(o) { const n = H.nha[o]; CANH.nha(o, n.chu, n.tang, n.cam); }
   let khoe = null; const daKhoe = new Set(), choKhoe = [];
-  function gocKhoe(p) { // đứng bên phải xe, bị che thì thử bên trái
-    let r = null; for (const s of [1, -1]) { p.khoe = s; p.buoc(0, 0); const t = gocBen(p, s); if (!r || t.che < r.che) r = Object.assign(t, { s }); if (!t.che) break; } p.khoe = r.s; p.buoc(0, 0); return r;
+  function gocKhoe(p) { // xuống xe phía lòng đường, bị che thì thử phía lề
+    let r = null; const o = oDung[ng.indexOf(p)], ra = o != null && CANH.cho(o).ben === 1 ? -1 : 1; for (const s of [ra, -ra]) { p.khoe = s; p.buoc(0, 0); const t = gocBen(p, s); if (!r || t.che < r.che) r = Object.assign(t, { s }); if (!t.che) break; } p.khoe = r.s; p.buoc(0, 0); return r;
   }
   function gocBen(p, s) { // thử nhiều góc trước mặt, lấy góc đầu tiên nhìn thấy trọn người và xe
     const g = p.g, r = g.rotation.y, x = p.b > 1, W = (a, y, z) => g.localToWorld(new T.Vector3(a, y, z)); g.updateWorldMatrix(true, true); CANH.scene.updateMatrixWorld();
     const n = (x ? 1.45 : .75) * s, nz = x ? .5 : .1, dich = [W(n, 1.55, nz), W(n, .9, nz), W(n, .3, nz), W(0, .7, x ? 1.6 : .5)], b = W(n * .55, .85, 0), vat = [], ray = new T.Raycaster(), h = new T.Vector3(); let tot = null, it = 99;
     CANH.scene.traverseVisible(o => { if (o.isMesh && !o.isSkinnedMesh) { let q = o; while (q && q !== g) q = q.parent; if (!q) vat.push(o); } });
-    for (const xa of x ? [6.2, 5, 7.4] : [4, 3.2, 5]) for (const goc of [.42, .15, -.15, .7, -.45, 1, -.8]) { const a = W(n * .55 + Math.sin(goc * s) * xa, 1.7, Math.cos(goc) * xa); let k = 0; for (const d of dich) { h.copy(d).sub(a); ray.far = h.length(); ray.set(a, h.normalize()); if (ray.intersectObjects(vat, false).length) k++; } if (k < it) { it = k; tot = a; } if (!k) return { a, b, che: 0 }; }
+    for (const xa of x ? [6.2, 5, 7.4, 4.3] : [4, 3.2, 5]) for (const goc of [.42, .15, -.15, .7, -.45, 1, -.8, .28, 0, .56, -.3, .85, -.6, 1.2, -1]) { const a = W(n * .55 + Math.sin(goc * s) * xa, 1.7, Math.cos(goc) * xa); let k = 0; for (const d of dich) { h.copy(d).sub(a); ray.far = h.length(); ray.set(a, h.normalize()); if (ray.intersectObjects(vat, false).length) k++; } if (k < it) { it = k; tot = a; } if (!k) return { a, b, che: 0 }; }
     return { a: tot, b, che: it };
   }
   async function khoeDo() { // lên đời: bước xuống đứng cạnh xe mới, mỗi người mỗi bậc một lần
@@ -92,10 +101,14 @@
   function hoi() { // tới lượt ai bấm
     clearTimeout(hen); if (H.pha === 'het') return ketThuc(); const i = H.cho, m = ma; canhMua = H.pha === 'mua' || H.pha === 'dau' ? { o: H.pha === 'mua' ? H.ng[i].o : H.dau.o, i: H.luot } : null; datMoiGioi();
     if (!mang && (ghe[i].may != null || GAME.tuChoi)) { an(); hen = setTimeout(() => { if (m === ma && !gui(i, MAY.chon(V, ghe[i].may == null ? 1 : ghe[i].may))) throw Error('máy đi sai: ' + V.pha); }, (H.pha === 'mua' ? 900 : 380) / NHANH); return; }
-    if (cuaToi(i)) khung(i); else { hien('', ten(i) + ' đang nghĩ', [], ''); }
+    if (cuaToi(i)) { bangGan(i); khung(i); } else { bangGan(null); hien('', ten(i) + ' đang nghĩ', [], ''); }
   }
   function datMoiGioi() { const c = canhMua && H.nha[canhMua.o] && canhMua; moigioi.visible = !!c; if (!c) return; const l = CANH.lo[c.o]; moigioi.position.copy(CANH.V(...CANH.vt(l.k, l.s + .35, 3.55), CANH.HE)); moigioi.rotation.y = l.q * R; CANH.R3.shadowMap.needsUpdate = true; }
-  const an = () => { $('#o').hidden = true; nutPhu(false); doKhung(); };
+  // nhà đối thủ phía trước, trong tầm 12 bước (một lần tung xa nhất); căn đang cầm không thu thuê nên bỏ qua
+  const ganNhat = i => L.NHA.map(o => ({ o, xa: (o - H.ng[i].o + 40) % 40 })).filter(({ o, xa }) => { const n = H.nha[o]; return xa > 0 && xa <= 12 && n.chu >= 0 && n.chu !== i && !n.cam; }).sort((a, b) => a.xa - b.xa).slice(0, 3);
+  function bangGan(i) { const g = $('#gan'), ds = i == null ? [] : ganNhat(i); g.hidden = !ds.length; g.innerHTML = ds.map(({ o, xa }) => `<div class="the" style="--m:${MAU[H.nha[o].chu]}"><b>Số ${B[o].so}, ${xa} bước</b><span>Thuê ${tr(H.thue(o))}</span></div>`).join(''); datDuoi(); }
+  function datDuoi() { const g = $('#gan'), y = $('#ng').getBoundingClientRect().bottom + 6; g.style.top = y + 'px'; $('#bao').style.top = (g.hidden ? y : y + g.offsetHeight + 6) + 'px'; }
+  const an = () => { bangGan(null); $('#o').hidden = true; nutPhu(false); doKhung(); };
   function hien(nho, chu, nut, them) { const o = $('#o'); o.hidden = false; o.innerHTML = `<div class="loi">${nho ? '<small>' + esc(nho) + '</small>' : ''}<p>${esc(chu)}</p>${them || ''}</div><div class="nut"></div>`; for (const [t, f, c, tat] of nut) { const b = document.createElement('button'); b.textContent = t; if (c) b.className = 'c'; b.disabled = !!tat; b.onclick = f; o.lastChild.append(b); } doKhung(); }
   function nutPhu(b) { for (const k of ['nha', 'ngo']) $(`[data-l=${k}]`).disabled = !b; }
   const so = a => '<dl>' + a.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('') + '</dl>';
@@ -132,7 +145,7 @@
   const luu = () => { try { localStorage.setItem('ctp-van', JSON.stringify({ ghe, s: V.xem() })); } catch (e) { } };
   function vao(g, s, mg) {
     AM.im(); AM.xe(1, false); ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); mang = mg || null; ghe = g; giau = -1; toan = false; canhMua = null; hop.open && hop.close(); $('#bao').textContent = ''; for (const p of ng) CANH.scene.remove(p.g); xx.forEach(o => o.visible = false);
-    khoe = null; daKhoe.clear(); choKhoe.length = 0; V = new L.Van(g.map(x => x.ten)); if (s) V.nap(s); H = new L.Van(g.map(x => x.ten)); H.nap(V.xem()); ng = g.map((x, i) => { const p = NGUOI.tao(x.loai, MAU[i]); p.bac(H.ng[i].thua ? -1 : H.bac(i)); const v = new T.Mesh(new T.RingGeometry(.62, .78, 40), new T.MeshBasicMaterial({ color: MAU[i] })); v.rotation.x = -Math.PI / 2; v.position.y = .03; p.g.add(v); if (CANH.dt) { p.g.traverse(o => { o.castShadow = false; }); const b = new T.Mesh(new T.CircleGeometry(.6, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .02; p.g.add(b); } CANH.scene.add(p.g); return p; }); CANH.tuongNhom.clear(); H.ng.forEach((p, i) => datNg(i, p.o)); dongBo(); $('#menu').hidden = true; $('#hud').hidden = false; camera(1, true); hoi();
+    khoe = null; daKhoe.clear(); choKhoe.length = 0; V = new L.Van(g.map(x => x.ten)); if (s) V.nap(s); H = new L.Van(g.map(x => x.ten)); H.nap(V.xem()); ng = g.map((x, i) => { const p = NGUOI.tao(x.loai, MAU[i]); p.bac(H.ng[i].thua ? -1 : H.bac(i)); const v = new T.Mesh(new T.RingGeometry(.62, .78, 40), new T.MeshBasicMaterial({ color: MAU[i] })); v.rotation.x = -Math.PI / 2; v.position.y = .03; p.g.add(v); if (CANH.dt) { p.g.traverse(o => { o.castShadow = false; }); const b = new T.Mesh(new T.CircleGeometry(.6, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .02; p.g.add(b); } CANH.scene.add(p.g); return p; }); CANH.tuongNhom.clear(); oDung = []; toiLuc = []; H.ng.forEach((p, i) => datNg(i, p.o)); datNg(H.luot, H.ng[H.luot].o); dongBo(); $('#menu').hidden = true; $('#hud').hidden = false; camera(1, true); hoi();
   }
   function menu() {
     AM.im(); AM.xe(1, false); ma++; tw = []; hang = []; dangChay = false; clearTimeout(hen); const cuMang = mang; mang = null; cuMang && cuMang.dong(); H = null; $('#hud').hidden = true; const m = $('#menu'); m.hidden = false; let cu = null; try { cu = JSON.parse(localStorage.getItem('ctp-van')); } catch (e) { }
@@ -177,8 +190,8 @@
   const cA = new T.Vector3(), cB = new T.Vector3(); let camSan = false, fov = 50, bay = null; const bA = new T.Vector3(), bB = new T.Vector3();
   // điện thoại: canh nhân vật vào giữa phần màn hình không bị bảng che
   const NHO = matchMedia('(max-width:900px),(max-height:500px)'); let lechToi = 0, lech = 0;
-  function doKhung() { if (!NHO.matches || !H) { lechToi = 0; return; } const h = innerHeight, o = $('#o'), n = $('#nutphu').getBoundingClientRect(), tren = $('#ng').getBoundingClientRect().bottom, duoi = !o.hidden ? o.getBoundingClientRect().top : n.top > h / 2 ? n.top : h; lechToi = duoi > tren ? h / 2 - (tren + duoi) / 2 : 0; }
-  addEventListener('resize', () => doKhung());
+  function doKhung() { if (!NHO.matches || !H) { lechToi = 0; return; } const h = innerHeight, o = $('#o'), n = $('#nutphu').getBoundingClientRect(), tren = Math.max($('#ng').getBoundingClientRect().bottom, $('#gan').getBoundingClientRect().bottom), duoi = !o.hidden ? o.getBoundingClientRect().top : n.top > h / 2 ? n.top : h; lechToi = duoi > tren ? h / 2 - (tren + duoi) / 2 : 0; }
+  addEventListener('resize', () => { if (H) datDuoi(); doKhung(); });
   const gocDoc = (f, ngang) => Math.max(f, Math.min(78, 2 * Math.atan(Math.tan(ngang * R / 2) / CANH.cam.aspect) / R)); // màn hẹp thì mở góc để vẫn thấy đủ bề ngang
   function camera(dt, ngay) {
     const c = CANH.cam; let f = 52;
