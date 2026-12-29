@@ -31,13 +31,15 @@
       const sau = p => p && (d[0] ? p.x * d[0] : -p.z), P = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = L[j][i]; if (!p) continue; const phang = (a, b) => { for (let y = 0; y <= b; y++) for (let x = -a; x <= a; x++) { const q = L[j - y] && L[j - y][i + x]; if (!q || Math.abs(sau(q) - sau(p)) > .008) return false; } return true; }; P.push({ i, j, y: p.y, nho: phang(1, 1), to: phang(1, 3), dinh: j > ny - 5, G: new T.Matrix4().makeRotationY(Math.atan2(d[0], d[1])).setPosition(p) }); } ra[ten] = P;
     } return nho[t] = ra;
   }
+  // gắn mẫu 3D thật lên mặt tường tại điểm chạm G
+  function gan(cha, t, G, x = 0, y = 0) { const o = C.ban(t), B = new T.Box3().setFromObject(o), g = new T.Group(); o.position.set(-(B.min.x + B.max.x) / 2, -(B.min.y + B.max.y) / 2, -B.min.z + .01); g.add(o); g.applyMatrix4(G.clone().multiply(new T.Matrix4().makeTranslation(x, y, 0))); cha.add(g); return g; }
   function trangTri(cha, t, mats) {
     const D = doTuong(t), a = moi(), b = moi(), ban_ = new Set();
     for (const m of mats) { const giu = (o, r, c) => { for (let y = -r; y <= r; y++) for (let x = -c; x <= c; x++) ban_.add(m + (o.i + x) + '_' + (o.j + y)); }, trong = o => !ban_.has(m + o.i + '_' + o.j), lay = f => { const k = D[m].filter(o => f(o) && trong(o)); return k.length ? chon(k) : null; };
       for (const o of D[m].filter(o => o.to && o.i % 2 === 0 && o.j % 3 === 0)) mat(b, chon(['o1', 'o2']), o.G, 1.5, 2.2, .012, 0, -.85);
       let o = lay(o => o.nho && o.y > 1 && o.y < 2.4); if (o && rd(0, 1) < .75) { mat(b, chon(['qc1', 'qc2']), o.G, 1.25, 1.25, .018); giu(o, 1, 1); }
-      if (!(m === 'lung' && /^sg/.test(t))) for (let i = 0; i < 3; i++) if (o = lay(o => o.nho && o.y > 2.7)) { khoi(a, 'cua', 'cong', o.G, .82, .95, .07); khoi(a, 'xam', 'xam', o.G, 1.0, .05, .3, 0, .56); giu(o, 2, 2); }
-      for (let i = 0; i < 2; i++) if (o = lay(o => o.nho && o.y > 2.2)) { khoi(a, 'may', 'cong', o.G, .72, .5, .28); for (const s of [-.25, .25]) khoi(a, 'xam', 'xam', o.G, .04, .05, .34, s, -.28); khoi(a, 'cong', 'cong', o.G, .045, Math.min(1.5, o.y - .3), .05, .42, -Math.min(1.5, o.y - .3) / 2); giu(o, 1, 1); }
+      if (!(m === 'lung' && /^sg/.test(t))) for (let i = 0; i < 3; i++) if (o = lay(o => o.nho && o.y > 2.7)) { if (!C.dt) { gan(cha, chon(['cs1', 'cs2', 'cs3']), o.G); giu(o, 2, 2); continue; } khoi(a, 'cua', 'cong', o.G, .82, .95, .07); khoi(a, 'xam', 'xam', o.G, 1.0, .05, .3, 0, .56); giu(o, 2, 2); }
+      for (let i = 0; i < 2; i++) if (o = lay(o => o.nho && o.y > 2.2)) { if (!C.dt) { gan(cha, chon(['cn1', 'cn2', 'cn3', 'cn4']), o.G); giu(o, 1, 1); continue; } khoi(a, 'may', 'cong', o.G, .72, .5, .28); for (const s of [-.25, .25]) khoi(a, 'xam', 'xam', o.G, .04, .05, .34, s, -.28); khoi(a, 'cong', 'cong', o.G, .045, Math.min(1.5, o.y - .3), .05, .42, -Math.min(1.5, o.y - .3) / 2); giu(o, 1, 1); }
     }
     if (a.i.length) { const x = new T.Mesh(luoi(a), mDac); x.castShadow = x.receiveShadow = true; cha.add(x); } if (b.i.length) { const x = new T.Mesh(luoi(b), mTrong); x.receiveShadow = true; cha.add(x); }
   }
@@ -47,10 +49,26 @@
   const vong = (r, chieu) => t => { const a = t / r * chieu; return [V(Math.cos(a) * r, Math.sin(a) * r, HE + .04), Math.atan2(-Math.sin(a) * chieu, -Math.cos(a) * chieu)]; };
   function quaLai(k, s, d1, d2) { const A = V(...vt(k, s, d1), HE), B = V(...vt(k, s, d2), HE), D = A.distanceTo(B), h = Math.atan2(B.x - A.x, B.z - A.z); const N = 1.6; return t => { let q = t % (2 * (D + N)); const ve = q >= D + N; if (ve) q -= D + N; const x = Math.min(q, D), y = Math.max(0, Math.min(1, (q - D - .4) / .9)); return [A.clone().lerp(B, (ve ? D - x : x) / D), h + (ve ? Math.PI : 0) + Math.PI * y * y * (3 - 2 * y), q < D ? 1 : 0]; }; } // tới nơi thì dừng, xoay người rồi mới quay lại
 
+  // Đồ trên mái, mái hiên, chậu cây trước cửa: chỉ máy tính
+  function bienViet(cha, c) { // che biển chữ nước ngoài trên chung cư cũ
+    const m = C.ban('cc1'); m.scale.multiplyScalar(c.sc); m.updateMatrixWorld(true); const ray = new T.Raycaster(); let z = -9; for (let x = -1.3; x <= 1.3; x += .2) for (const y of [1.35, 1.52, 1.7]) { ray.set(new T.Vector3(x, y, 20), new T.Vector3(0, 0, -1)); const h = ray.intersectObject(m, true)[0]; if (h) z = Math.max(z, h.point.z); }
+    const g = new T.Group(), b = C.chu(['CÀ PHÊ CÔ BA'], 2.8, .6, { nen: '#8c1d18', vien: '#e8d9b0', cao: .7 }); b.position.z = .04; g.add(b); C.hop(2.8, .06, .6, 0, 0, 0, C.mau('#5d1410', .7), 0, g); g.position.set(-.12, 1.52, z + .04); cha.add(g);
+  }
+  function doNha() {
+    const ray = new T.Raycaster(), k = 1;
+    for (const o in C.lo) { const n = C.lo[o]; if (n.k !== k) continue; const c = n.c;
+      if (/^sg[1-6]$/.test(n.t)) { const m = C.ban(n.t); m.scale.multiplyScalar(c.sc); m.updateMatrixWorld(true); ray.set(new T.Vector3(.5, 40, c.truoc - 3.2), new T.Vector3(0, -1, 0)); const h = ray.intersectObject(m, true)[0]; if (h && h.face.normal.y > .9) { const b = C.ban('bon'); b.position.copy(h.point); n.than.add(b); } }
+      if (/^sg[1-4]$/.test(n.t)) { const m = C.ban('maihien'); m.position.set(0, c.cao - .35, c.truoc + .35); n.than.add(m); }
+      if (n.t === 'cc1') bienViet(n.than, c);
+      C.dat('chau', ...vt(k, n.s - 1.45, NHA - .45), HE, n.s * 40, .95); if (n.s % 2) C.dat('bonsai', ...vt(k, n.s + 1.45, NHA - .45), HE, n.s * 70, .8);
+    }
+    C.dat('sapthit', ...vt(k, 1.7, -3.9), HE, C.quay(k, -1), .95);
+  }
   function dung() {
     const tx = anhChung(); mDac = new T.MeshStandardMaterial({ map: tx, roughness: .7 }); mTrong = new T.MeshStandardMaterial({ map: tx, roughness: .9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     for (const o in C.lo) { const n = C.lo[o]; if (/^(sg|hn|pc|ha)/.test(n.t)) trangTri(n.than, n.t, ['lung'].concat(n.s < -10 ? ['trai', 'phai'] : n.s > 10 ? ['trai', 'phai'] : [])); }
-    for (let k = 1; k < 4; k++) C.DAY[k][1].forEach((t, j) => { const c = C.coNha(t), g = new T.Group(); g.position.copy(V(...vt(k, -5.4 + 3.6 * j, -(NHA + c.truoc)), HE)); g.rotation.y = C.quay(k, -1) * R; C.scene.add(g); trangTri(g, t, j % 3 ? ['lung'] : ['lung', 'trai', 'phai']); });
+    for (let k = 1; k < 4; k++) C.DAY[k][1].forEach((t, j) => { const c = C.coNha(t), g = new T.Group(); g.position.copy(V(...vt(k, -5.4 + 3.6 * j, -(NHA + c.truoc)), HE)); g.rotation.y = C.quay(k, -1) * R; C.scene.add(g); if (t === 'cc1') bienViet(g, c); trangTri(g, t, j % 3 ? ['lung'] : ['lung', 'trai', 'phai']); });
+    if (!C.dt) doNha();
     // góc đường: cây, xe đậu, quán cóc
     for (let k = 0; k < 4; k++) for (const [s, b] of [[-15.9, 1], [15.9, 1]]) {
       const P = (ds, d) => vt(k, s + ds * Math.sign(s), d), tay = k === 0; C.dat(tay ? 'dua' : 'da', ...P(.6, 8.6), HE, s * 9 + k * 50, tay ? 1 : .82); if (tay) C.dat('chuoi', ...P(-1.6, 7), HE, 40, .9);

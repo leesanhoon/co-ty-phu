@@ -2,7 +2,7 @@
 import sys, os, threading, functools, http.server, time
 from playwright.sync_api import sync_playwright
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); RA = sys.argv[1]; os.makedirs(RA, exist_ok=True)
-MAY = {'toan': ((0, -62, 50), (0, 2, 0), 45), 'mt': ('0', -3, 0), 'sg': ('1', -3, 0), 'tr': ('2', -3, 0), 'hn': ('3', -3, 0), 'giua': ((9, -13, 6), (0, 0, 1.5), 50), 'lm': ((-14, -14, 9), (-52, 3, 14), 60), 'cau': ((9, 25, 9), (0, 41, 3), 55), 'rua': ((33, -12, 8), (50, 2, 3), 55), 'cho': ((8, -24, 9), (-2, -40, 0), 55)}
+MAY = {'cc': ((-19.8, -3.6, 2.6), (-25, -3.6, 2.6), 62), 'cc2': ((-20.5, -1.8, 2.6), (-14, -1.8, 2.6), 62), 'cay': ((-6.5, -17, 3), (-12.2, -12.2, 2.6), 55), 'lung': ((-44, -14, 9), (-25, 0, 4), 50), 'toan': ((0, -62, 50), (0, 2, 0), 45), 'mt': ('0', -3, 0), 'sg': ('1', -3, 0), 'tr': ('2', -3, 0), 'hn': ('3', -3, 0), 'giua': ((9, -13, 6), (0, 0, 1.5), 50), 'lm': ((-14, -14, 9), (-52, 3, 14), 60), 'cau': ((9, 25, 9), (0, 41, 3), 55), 'rua': ((33, -12, 8), (50, 2, 3), 55), 'cho': ((8, -24, 9), (-2, -40, 0), 55)}
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=G + '/game')); threading.Thread(target=s.serve_forever, daemon=True).start()
