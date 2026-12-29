@@ -40,13 +40,17 @@
       g.fillStyle = o.mau || '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(t, c.width / 2, H * (i + .5) + (r.actualBoundingBoxAscent - r.actualBoundingBoxDescent) / 2); });
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .55, transparent: !o.nen, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; return m;
   }
-  function oDuong(o, nen, cam_) { // ô trên đường: tên khu phố chia hai dòng cân nhau, số nhà nhỏ bên dưới
-    const b = L.BAN[o], tu = L.KHU[b.khu].ten.toLocaleUpperCase('vi').split(' '), W = 2.62, H = 2.1; let c = 1, m = 1e9; for (let i = 1; i < tu.length; i++) { const d = Math.max(tu.slice(0, i).join(' ').length, tu.slice(i).join(' ').length); if (d < m) { m = d; c = i; } }
-    const t = chu([''], W, H, { nen, vien: MAU_KHU[b.khu], px: opt.dt ? 180 : 160 }), a = t.material.map.image, g = a.getContext('2d'), w = a.width, h = a.height;
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    const F = q => { g.font = `800 ${q}px "Be Vietnam Pro"`; }, dong = [tu.slice(0, c).join(' '), tu.slice(c).join(' ')]; let q = h * .25; F(q); q *= Math.min(1, w * .88 / Math.max(...dong.map(x => g.measureText(x).width))); F(q);
-    g.fillText(dong[0], w / 2, h * .33); g.fillText(dong[1], w / 2, h * .33 + Math.max(q * 1.3, h * .25)); F(h * .13); g.globalAlpha = .85; g.fillText('Số ' + b.so + (cam_ ? ' · CẦM' : ''), w / 2, h * .86); g.globalAlpha = 1; t.material.map.needsUpdate = true; return t;
+  function chiaDong(tu, n) { if (n === 1) return [[tu.join(' ')]]; const ra = []; for (let i = 1; i <= tu.length - n + 1; i++) for (const d of chiaDong(tu.slice(i), n - 1)) ra.push([tu.slice(0, i).join(' '), ...d]); return ra; }
+  function mangKhu(q) { // tên khu phố sơn một lần, trải suốt các căn của khu; chữ kéo dài theo chiều đường
+    const W = 2.4, H = q.so * 3.6 - .16, nen = '#' + new T.Color('#3b3a3d').lerp(new T.Color(MAU_KHU[q.i]), .3).getHexString(), t = chu([''], W, H, { nen, px: opt.dt ? 150 : 128 }), a = t.material.map.image, g = a.getContext('2d'), w = a.width, h = a.height, v = w * .035;
+    g.strokeStyle = MAU_KHU[q.i]; g.lineWidth = v; g.strokeRect(v / 2, v / 2, w - v, h - v); const F = x => { g.font = `800 ${x}px "Be Vietnam Pro"`; }; F(100);
+    const tu = q.ten.toLocaleUpperCase('vi').split(' '); let tot = null; for (let n = 1; n <= tu.length; n++) for (const d of chiaDong(tu, n)) { const c = 100 * w * .86 / Math.max(...d.map(x => g.measureText(x).width)), o = h * .92 / n, k = Math.min(2, o / (c * 1.22)), co = k < 1 ? c * k : c, keo = Math.max(1, k), diem = co * co * keo * n; if (!tot || diem > tot.diem) tot = { d, co, keo, diem }; }
+    const cao = tot.co * tot.keo * 1.22, tren = (h - cao * tot.d.length) / 2; F(tot.co); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    tot.d.forEach((x, i) => { g.save(); g.translate(w / 2, tren + cao * i + tot.co * tot.keo * 1.03); g.scale(1, tot.keo); g.fillText(x, 0, 0); g.restore(); }); t.material.map.needsUpdate = true; return t;
   }
+  const vachNha = (o, nen, cam_) => { // vạch sát lề của từng căn: số nhà, màu chủ
+    const t = chu([''], .68, 3.44, { nen, px: opt.dt ? 150 : 128 }), a = t.material.map.image, g = a.getContext('2d'), w = a.width, h = a.height; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `800 ${w * .62}px "Be Vietnam Pro"`; g.fillText(String(L.BAN[o].so), w / 2, h * (cam_ ? .4 : .5)); if (cam_) { g.font = `800 ${w * .34}px "Be Vietnam Pro"`; g.fillText('CẦM', w / 2, h * .56); } t.material.map.needsUpdate = true; return t; };
   const dung = (m, x, y, z, goc, cha = scene) => { m.position.copy(V(x, y, z)); m.rotation.y = goc * R; cha.add(m); return m; };
   const nam = (m, x, y, z, goc) => { const g = new T.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.copy(V(x, y, z)); g.rotation.y = goc * R; scene.add(g); return g; };
 
@@ -113,13 +117,13 @@
     for (const x of [0, 180]) { const b = chu([String(so)], opt.dt ? 1.02 : .7, opt.dt ? .76 : .52, { nen: '#12407c', vien: '#fff', px: 128, cao: .9 }); dung(b, p[0], p[1], zb, th + x); b.translateZ(.035); } hop(opt.dt ? 1.02 : .7, .06, opt.dt ? .76 : .52, p[0], p[1], zb, mau('#12407c', .4), th);
     const co = hop(.86, .03, 1.0, p[0], p[1], zb - .95, mau(MAU_CHU[0], .7), th); co.visible = false;
     // ô trên đường
-    const [x, y] = vt(k, s, 1.5), nen = nam(oDuong(o, '#3b3a3d'), x, y, .012, th);
+    const [x, y] = vt(k, s, 2.54), nen = nam(vachNha(o, '#3b3a3d'), x, y, .012, th);
     const bang = new T.Group(); { const b = hop(.8, .05, 1, 0, 0, .52, mau('#b3140f', .4), 0, bang), n = chu(['NHÀ', 'BÁN'], .76, .9, { cao: .8 }); n.position.set(0, .54, .032); bang.add(n); bang.rotation.y = q * R; bang.position.copy(V(...vt(k, s - 1.25, 3.35), HE)); scene.add(bang); }
     lo[o] = { t, g, than, tangs, co, nen, bang, c, k, s, q, chu: -2, tang: -1, cao: 0, dich: 0 };
   }
   function nha(o, chuNha, tang, cam_) {
     const n = lo[o]; if (n.chu === chuNha && n.tang === tang && n.cam === cam_) return; R3.shadowMap.needsUpdate = true; n.co.visible = chuNha >= 0; n.bang.visible = chuNha < 0; const mc = chuNha >= 0 ? mau(MAU_CHU[chuNha], .55) : mau('#efe7d6', .6); if (chuNha >= 0) n.co.material = mc;
-    const c = n.nen.children[0], b = oDuong(o, chuNha >= 0 ? cam_ ? '#6b6b6b' : MAU_CHU[chuNha] : '#3b3a3d', cam_); c.material.map.dispose(); c.material.dispose(); c.material = b.material;
+    const c = n.nen.children[0], b = vachNha(o, chuNha >= 0 ? cam_ ? '#6b6b6b' : MAU_CHU[chuNha] : '#3b3a3d', cam_); c.material.map.dispose(); c.material.dispose(); c.material = b.material;
     n.tangs.clear(); const w = Math.max(2.5, n.c.w - .15), d = opt.dt ? Math.max(3, Math.min(5, n.c.d)) : Math.max(3, (hopMau(n.t).max.z - hopMau(n.t).min.z) * n.c.sc - .1); for (let i = 0; i < tang; i++) { const t = tangMoi(w, d, i, mc, n.k); t.position.set(0, i * TANG, n.c.truoc - d / 2); n.tangs.add(t); }
     if (n.tang < 0) n.cao = tang * TANG; n.dich = tang * TANG; Object.assign(n, { chu: chuNha, tang, cam: cam_ });
   }
@@ -166,7 +170,7 @@
     for (let g = 0; g < 4; g++) for (let x = -78; x <= 78; x += 5.5) dat('da', x + rd(-1.8, 1.8), 51 + g * 8 + rd(-1.5, 1.5), 0, rd(0, 360), rd(1, 1.6)); for (const s of [-1, 1]) for (let g = 0; g < 4; g++) for (let y = -30; y < 50; y += 5.5) dat('da', s * (68 + g * 7 + rd(-1.8, 1.8)), y + rd(-1.5, 1.5), 0, rd(0, 360), rd(1, 1.6));
     // khu, cổng, hàng quán
     let a = 0; for (let k = 0; k < 4; k++) {
-      let i = 0; for (const q of L.KHU.filter(q => q.vung === k)) { cong(k, -12.6 + 3.6 * i + (i ? 0 : -.2), q.ten, a++); i += q.so; }
+      let i = 0; for (const q of L.KHU.filter(q => q.vung === k)) { cong(k, -12.6 + 3.6 * i + (i ? 0 : -.2), q.ten, a++); nam(mangKhu(q), ...vt(k, -12.6 + 3.6 * (i + q.so / 2), 1), .012, gocDi(k)); i += q.so; }
       DAY[k][1].forEach((t, j) => { const s = -5.4 + 3.6 * j, c = coNha(t), q = quay(k, -1); dat(t, ...vt(k, s, -(NHA + c.truoc)), HE, q, c.sc); if (j % 3) return; const ten = QUANH[k][j / 3], th = gocDi(k), m = ['#1d7a3c', '#b8281c', '#d08a12', '#1b5ea8'][(k + j) % 4];
         hop(3, .08, .72, ...vt(k, s, -(c.mep - .12)), c.cao + .3, mau(m, .6), q); dung(chu([ten], 2.9, .66, { cao: .8 }), ...vt(k, s, -(c.mep - .12)), c.cao + .3, q).translateZ(.05); const p = vt(k, s - .7, -(NHA - .9)); hop(1.5, .08, .62, ...p, 3.6, mau(m, .6), th); for (const x of [0, 180]) dung(chu([ten], 1.45, .58, { cao: .7 }), ...p, 3.6, th + x).translateZ(.05); nam(chu([ten], 2.3, 1.62, { nen: '#3b3a3d', vien: '#ffcf5a', cao: .34 }), ...vt(k, s, -1.5), .012, th); });
     }
