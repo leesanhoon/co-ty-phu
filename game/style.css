@@ -34,6 +34,13 @@ label{display:grid;gap:6px}.cuoi{display:flex;gap:10px;justify-content:flex-end;
 .nguon{margin-top:18px;font-size:15px}.nguon a{color:#7c1f1a}
 ::placeholder{color:#6b5c4c;opacity:1}
 
+/* ---------- cảnh quay điện ảnh */
+body.phim #hud,body.phim #hud *{visibility:hidden}
+#phim{position:fixed;inset:0;z-index:5;cursor:pointer;color:#fff3d8;touch-action:manipulation}
+#phim i{position:absolute;left:0;right:0;height:9vh;background:#120b07}#phim i:first-child{top:0}#phim i:nth-child(2){bottom:0}
+#phim p{position:absolute;left:5vw;bottom:13vh;display:grid;text-shadow:0 2px 10px rgba(0,0,0,.75)}#phim b{font-size:clamp(28px,4.4vw,60px);line-height:1.15;font-weight:800}#phim span{font-size:clamp(17px,1.8vw,26px)}
+#phim small{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:0;height:9vh;display:flex;align-items:center;font-size:15px}
+
 /* ---------- điện thoại: dùng chung cho dọc và ngang */
 html{-webkit-text-size-adjust:100%}body{overscroll-behavior:none}button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#hud{-webkit-user-select:none;user-select:none}.nguon a{display:inline-block;padding:11px 0}
 @media (max-width:900px),(max-height:500px){

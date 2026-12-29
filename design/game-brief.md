@@ -123,3 +123,9 @@ Hoon: "tự làm mọi thứ đi, 9h sáng mai tôi sẽ xem lại". Làm tiếp
   - `gap` tăng từ .22 lên .3. Soi bằng `tools/soi_moi.py [dt]`, kiểm nút chọn bằng `tools/thu_giua.py`.
 - 28/12/2026 (Hoon: "làm các thứ còn thiếu đi"): đám cưới dùng mẫu có sẵn, chú rể `q_doanhnhan` (gi lê, cà vạt), cô dâu `q_aodai` (áo dài đỏ). Tham số `?troi=mua|bao|trieu|tac|chonoi` ép đợt trời để đo; `DOT="mua bao" tools/do_rtx.sh` đo nhiều đợt một lần, `tools/do_nang.py` đếm khối lượng vẽ ở bản điện thoại.
 - 28/12/2026 (Hoon: "chuyển động của các assets chân thật và đúng hơn"): dáng đi lấy từ CMU mocap, ngã và cử chỉ tay từ Quaternius (CC0), đứng chờ tự dựng; `tools/trich_dongtac.py` xuất ra `game/dongtac.js`, `nguoi.js` áp cho mọi bộ xương. Bánh, giò đạp, chân chống tách rời bằng `tools/tach_banh.py`. Xe tăng tốc, phanh, bo cua, nghiêng theo cua (`chayDoan`). Soi bằng `tools/quay_cd.py`, đo trượt chân và giật xe bằng `tools/do_cd.py`, đo tải bằng `tools/do_nguoi.py`.
+
+## Góc quay điện ảnh (Hoon chốt 29/12/2026)
+- CHỈ dùng cho lần đầu tiên hoặc sự kiện đặc biệt; còn lại giữ góc sau lưng như cũ.
+- Lần đầu: mở màn (bay qua bốn miền, lướt qua từng người chơi, hạ xuống sau lưng người đi đầu), tung xúc xắc, mua nhà, xây tầng. Các lần sau dùng góc thường.
+- Sự kiện đặc biệt: cướp, phá sản, thắng ván, trả tiền thuê rất lớn.
+- Bấm là bỏ qua; có nút tắt trong Menu. Gửi video cho Hoon duyệt nhịp quay trước khi đưa lên bản chính.

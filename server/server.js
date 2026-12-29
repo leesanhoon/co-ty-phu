@@ -15,7 +15,10 @@ const phat = (r, o) => r.p.forEach((p, i) => gui(p.ws, Object.assign({ toi: i },
 const phong = r => phat(r, { t: 'phong', code: r.code, ghe: ghe(r), chay: !!r.van });
 // Thời gian trình duyệt cần để diễn xong các sự kiện, để máy không đi trước hình
 const dien = sk => sk.reduce((s, e) => s + (e.t === 'tung' ? 4 : e.t === 'di' ? Math.max(1.4, Math.abs(e.buoc) * .62) + (e.gap ? 5.5 : 0) + (e.bo ? 2 : 0) : e.t === 'dung' ? Math.max(1.4, e.sau * .62) + 3 : e.t === 'troi' ? 6.5 : e.t === 'duoi' ? 5 : e.t === 'gia' ? .55 : 1.3), 0) * 1000;
-function day(r) { const sk = r.van.suKien.splice(0); r.at = Date.now(); r.xong = Math.max(r.xong || 0, Date.now()) + dien(sk) * NHIP; phat(r, { t: 'van', sk, s: r.van.xem() }); hen(r); }
+// Cảnh quay điện ảnh (game/phim.js): lần đầu trong ván và sự kiện đặc biệt thì trình duyệt diễn lâu hơn
+const PHIM = { tung: 1, mua: 3, trung: 3, xay: 3.2, phasan: 4.3 };
+const phim = (r, sk) => sk.reduce((s, e) => { const k = e.t === 'trung' ? 'mua' : e.t; if (e.t === 'thue') return s + (e.tien >= 1000 ? 3.4 : 0); if (!PHIM[e.t] || e.t !== 'phasan' && r.phim.has(k)) return s; r.phim.add(k); return s + PHIM[e.t]; }, 0) * 1000;
+function day(r) { const sk = r.van.suKien.splice(0); r.at = Date.now(); r.xong = Math.max(r.xong || 0, Date.now()) + (dien(sk) + phim(r, sk)) * NHIP; phat(r, { t: 'van', sk, s: r.van.xem() }); hen(r); }
 function hen(r) {
   clearTimeout(r.hen); const v = r.van; if (!v || v.pha === 'het') return; const i = v.cho, p = r.p[i], doi = p.may ? 700 * NHIP : p.ws ? LAU : VANG;
   r.hen = setTimeout(() => { if (!r.p.some(q => q.ws)) return; if (v.lam(i, MAY.chon(v, 1))) day(r); else console.error('máy đi sai', v.pha); }, Math.max(0, (r.xong || 0) - Date.now()) + doi);
@@ -30,7 +33,7 @@ function on(ws, m) {
     if (n.van) return gui(ws, { t: 'loi', vi: 'dangchoi' }); if (n.p.length >= 4) return gui(ws, { t: 'loi', vi: 'dunguoi' }); return ngoi(ws, n, m);
   }
   if (!r) return; const i = r.p.findIndex(p => p.ws === ws); if (i < 0) return; r.at = Date.now();
-  if (m.t === 'batdau') { if (i || r.van && r.van.pha !== 'het') return; const n = Math.min(4 - r.p.length, Math.max(0, m.may | 0)); for (let k = 0; k < n; k++) r.p.push({ ten: 'Máy ' + (k + 1), loai: r.p.length % 4, may: true, ws: null }); if (r.p.length < 2) return phong(r); r.van = new L.Van(r.p.map(p => p.ten), { rng }); r.xong = 0; phong(r); return day(r); }
+  if (m.t === 'batdau') { if (i || r.van && r.van.pha !== 'het') return; const n = Math.min(4 - r.p.length, Math.max(0, m.may | 0)); for (let k = 0; k < n; k++) r.p.push({ ten: 'Máy ' + (k + 1), loai: r.p.length % 4, may: true, ws: null }); if (r.p.length < 2) return phong(r); r.van = new L.Van(r.p.map(p => p.ten), { rng }); r.phim = new Set(); r.xong = Date.now() + (9.8 + r.p.length * 1.15) * 1000 * NHIP; phong(r); return day(r); }
   if (m.t === 'lam') { if (!r.van) return; if (m.m && typeof m.m === 'object' && r.van.lam(i, m.m)) day(r); else gui(ws, { t: 'van', toi: i, sk: [], s: r.van.xem() }); return; }
   if (m.t === 'roi') { ws.room = null; if (r.van) Object.assign(r.p[i], { ws: null, may: true, token: null }); else r.p.splice(i, 1); if (!r.p.some(p => !p.may)) { clearTimeout(r.hen); rooms.delete(r.code); } else { phong(r); if (r.van) hen(r); } }
 }
