@@ -10,7 +10,7 @@
     o('may', () => { h('#d9d6cb', 0, 0, n, n); h('#bdb9ac', 0, n - 26, n, 26); g.fillStyle = '#33363a'; g.beginPath(); g.arc(104, 122, 84, 0, 7); g.fill(); g.strokeStyle = '#b9b7ae'; g.lineWidth = 5; for (let r = 18; r < 84; r += 16) { g.beginPath(); g.arc(104, 122, r, 0, 7); g.stroke(); } for (let i = 0; i < 9; i++) h('#8d8b82', 204, 34 + i * 20, 40, 8); });
     o('cua', () => { h('#e6dcc6', 0, 0, n, n); h('#25363d', 18, 18, 104, 220); h('#2d424a', 134, 18, 104, 220); g.strokeStyle = '#cfc8b8'; g.lineWidth = 6; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * 32, 12); g.lineTo(i * 32, 244); g.stroke(); } for (const y of [70, 128, 186]) { g.beginPath(); g.moveTo(12, y); g.lineTo(244, y); g.stroke(); } });
     o('xam', () => h('#8f8c84', 0, 0, n, n)); o('cong', () => h('#d8d5cc', 0, 0, n, n));
-    for (const k of ['o1', 'o2']) o(k, () => { for (let i = 0; i < 34; i++) { const x = rd(16, 236), w = rd(3, 20), d = rd(60, 240), q = g.createLinearGradient(0, 0, 0, d); q.addColorStop(0, `rgba(66,58,44,${rd(.1, .3)})`); q.addColorStop(1, 'rgba(66,58,44,0)'); g.fillStyle = q; g.fillRect(x, 0, w, d); } g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, n, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.2, '#000'); m.addColorStop(.8, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); h(m, 0, 0, n, n); });
+    for (const k of ['o1', 'o2']) o(k, () => { for (let i = 0; i < 34; i++) { const x = rd(16, 236), w = rd(3, 20), d = rd(60, 240), q = g.createLinearGradient(0, 0, 0, d); q.addColorStop(0, `rgba(66,58,44,${C.dt ? rd(.1, .3) : rd(.2, .5)})`); q.addColorStop(1, 'rgba(66,58,44,0)'); g.fillStyle = q; g.fillRect(x, 0, w, d); } g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, n, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.2, '#000'); m.addColorStop(.8, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); h(m, 0, 0, n, n); });
     ['qc1', 'qc2'].forEach((k, j) => o(k, () => { g.fillStyle = j ? 'rgba(28,62,140,.82)' : 'rgba(168,28,20,.82)'; g.textAlign = 'center'; for (let i = 0; i < 2; i++) { let q = 60; g.font = `800 ${q}px "Be Vietnam Pro"`; q *= Math.min(1, 236 / g.measureText(QC[j][i]).width); g.font = `800 ${q}px "Be Vietnam Pro"`; g.fillText(QC[j][i], 128, 112 + i * 72); } }));
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
@@ -50,24 +50,25 @@
   function quaLai(k, s, d1, d2) { const A = V(...vt(k, s, d1), HE), B = V(...vt(k, s, d2), HE), D = A.distanceTo(B), h = Math.atan2(B.x - A.x, B.z - A.z); const N = 1.6; return t => { let q = t % (2 * (D + N)); const ve = q >= D + N; if (ve) q -= D + N; const x = Math.min(q, D), y = Math.max(0, Math.min(1, (q - D - .4) / .9)); return [A.clone().lerp(B, (ve ? D - x : x) / D), h + (ve ? Math.PI : 0) + Math.PI * y * y * (3 - 2 * y), q < D ? 1 : 0]; }; } // tới nơi thì dừng, xoay người rồi mới quay lại
 
   // Đồ trên mái, mái hiên, chậu cây trước cửa: chỉ máy tính
-  function bienViet(cha, c) { // che biển chữ nước ngoài trên chung cư cũ
-    const m = C.ban('cc1'); m.scale.multiplyScalar(c.sc); m.updateMatrixWorld(true); const ray = new T.Raycaster(); let z = -9; for (let x = -1.3; x <= 1.3; x += .2) for (const y of [1.35, 1.52, 1.7]) { ray.set(new T.Vector3(x, y, 20), new T.Vector3(0, 0, -1)); const h = ray.intersectObject(m, true)[0]; if (h) z = Math.max(z, h.point.z); }
-    const g = new T.Group(), b = C.chu(['CÀ PHÊ CÔ BA'], 2.8, .6, { nen: '#8c1d18', vien: '#e8d9b0', cao: .7 }); b.position.z = .04; g.add(b); C.hop(2.8, .06, .6, 0, 0, 0, C.mau('#5d1410', .7), 0, g); g.position.set(-.12, 1.52, z + .04); cha.add(g);
+  function bienViet(cha, c, t = 'cc1', ten = 'CÀ PHÊ CÔ BA', x0 = -.12, w = 2.8, h_ = .6, y0 = 1.52) { // che biển chữ nước ngoài có sẵn trên mẫu
+    const m = C.ban(t); m.scale.multiplyScalar(c.sc); m.updateMatrixWorld(true); const ray = new T.Raycaster(); let z = -9; for (let x = -1.3; x <= 1.3; x += .2) for (const y of [1.35, 1.52, 1.7]) { ray.set(new T.Vector3(x, y, 20), new T.Vector3(0, 0, -1)); const h = ray.intersectObject(m, true)[0]; if (h) z = Math.max(z, h.point.z); }
+    const g = new T.Group(), b = C.chu([ten], w, h_, { nen: '#8c1d18', vien: '#e8d9b0', cao: .7 }); b.position.z = .04; g.add(b); C.hop(w, .06, h_, 0, 0, 0, C.mau('#5d1410', .7), 0, g); g.position.set(x0, y0, z + .04); cha.add(g);
   }
   function doNha() {
     const ray = new T.Raycaster(), k = 1;
-    for (const o in C.lo) { const n = C.lo[o]; if (n.k !== k) continue; const c = n.c;
+    for (const o in C.lo) { const n = C.lo[o], c = n.c, k = n.k; if (n.t === 'cc1' && k !== 1) bienViet(n.than, c); if (n.t === 'ha5') bienViet(n.than, c, 'ha5', 'PHÒNG TẬP TẠ', .1, 2.6, .7, 1.61);
       if (/^sg[1-6]$/.test(n.t)) { const m = C.ban(n.t); m.scale.multiplyScalar(c.sc); m.updateMatrixWorld(true); ray.set(new T.Vector3(.5, 40, c.truoc - 3.2), new T.Vector3(0, -1, 0)); const h = ray.intersectObject(m, true)[0]; if (h && h.face.normal.y > .9) { const b = C.ban('bon'); b.position.copy(h.point); n.than.add(b); } }
       if (/^sg[1-4]$/.test(n.t)) { const m = C.ban('maihien'); m.position.set(0, c.cao - .35, c.truoc + .35); n.than.add(m); }
-      if (n.t === 'cc1') bienViet(n.than, c);
+      if (n.t === 'cc1' && k === 1) bienViet(n.than, c);
       C.dat('chau', ...vt(k, n.s - 1.45, NHA - .45), HE, n.s * 40, .95); if (n.s % 2) C.dat('bonsai', ...vt(k, n.s + 1.45, NHA - .45), HE, n.s * 70, .8);
     }
+    for (const s of [-13.4, 13]) { const q = C.quay(0, 1) + 90, [x, y] = vt(0, s, 8.4); C.dat('phoi', x, y, HE + 1.05, q, 1); for (const b of [-1.3, 1.3]) C.hop(.06, .06, 1.85, x - Math.sin(q * R) * b, y + Math.cos(q * R) * b, HE + .92, C.mau('#6b5a45', .8)); } // dây phơi có hai cọc
     C.dat('sapthit', ...vt(k, 1.7, -3.9), HE, C.quay(k, -1), .95);
   }
   function dung() {
     const tx = anhChung(); mDac = new T.MeshStandardMaterial({ map: tx, roughness: .7 }); mTrong = new T.MeshStandardMaterial({ map: tx, roughness: .9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     for (const o in C.lo) { const n = C.lo[o]; if (/^(sg|hn|pc|ha)/.test(n.t)) trangTri(n.than, n.t, ['lung'].concat(n.s < -10 ? ['trai', 'phai'] : n.s > 10 ? ['trai', 'phai'] : [])); }
-    for (let k = 1; k < 4; k++) C.DAY[k][1].forEach((t, j) => { const c = C.coNha(t), g = new T.Group(); g.position.copy(V(...vt(k, -5.4 + 3.6 * j, -(NHA + c.truoc)), HE)); g.rotation.y = C.quay(k, -1) * R; C.scene.add(g); if (t === 'cc1') bienViet(g, c); trangTri(g, t, j % 3 ? ['lung'] : ['lung', 'trai', 'phai']); });
+    for (let k = 1; k < 4; k++) C.DAY[k][1].forEach((t, j) => { const c = C.coNha(t), g = new T.Group(); g.position.copy(V(...vt(k, -5.4 + 3.6 * j, -(NHA + c.truoc)), HE)); g.rotation.y = C.quay(k, -1) * R; C.scene.add(g); if (t === 'cc1') bienViet(g, c); trangTri(g, t, j % 3 ? ['lung'] : ['lung', 'trai', 'phai']); if (!C.dt) C.gop(g); });
     if (!C.dt) doNha();
     // góc đường: cây, xe đậu, quán cóc
     for (let k = 0; k < 4; k++) for (const [s, b] of [[-15.9, 1], [15.9, 1]]) {
@@ -81,6 +82,7 @@
     for (let k = 0; k < 4; k++) for (const s of [-5.4, 5.4]) { const p = them((k + (s > 0 ? 2 : 1)) % 4, chon(['#3c6e8f', '#b8542e', '#5a7d4a', '#7a4a78']), null); p.g.position.copy(V(...vt(k, s + .5, -3.42), HE)); p.g.rotation.y = (C.quay(k, -1) + 180 + rd(-25, 25)) * R; }
     them(0, '#3c6e8f', vong(6.75, 1), 1.0); them(2, '#b8542e', vong(7.1, -1), 1.15); them(1, '#5a7d4a', vong(6.95, 1), .8).g.name = 'dao';
     for (let k = 0; k < 4; k++) them((k + 1) % 4, chon(['#3c6e8f', '#5a7d4a', '#7a4a78']), quaLai(k, -17.6, 3.7, 11.6), rd(.85, 1.2));
+    if (!C.dt) { for (const o in C.lo) C.gop(C.lo[o].than); C.gop(C.scene, o => o.userData.tinh); }
     di(.01, true); C.R3.shadowMap.needsUpdate = true;
   }
   function di(dt, het) { chan++; nguoi.forEach((n, i) => { n.t += dt * n.toc; n.no = (n.no || 0) + dt; const [p, r, v = 1] = n.duong(n.t); n.p.g.position.copy(p); n.p.g.rotation.y = r; if (het || (chan + i) % 2 === 0 && p.distanceToSquared(C.cam.position) < 1600) { n.p.buoc(n.no, n.toc * v); n.no = 0; } }); NGUOI.di(dungYen.filter(p => p.g.position.distanceToSquared(C.cam.position) < 900), dt, C.dt ? 3 : 2); }

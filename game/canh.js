@@ -29,7 +29,7 @@
     const m = mat[id] = new T.MeshStandardMaterial({ map: f('mau'), normalMap: f('loi'), roughnessMap: f('nham'), roughness: 1 }); m.color.setRGB(nhuom[0], nhuom[1], nhuom[2]); return m;
   }
   const mau = (c, nham = .6, kim = 0, them) => { const id = c + nham + kim + JSON.stringify(them || 0); return mat[id] || (mat[id] = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: nham, metalness: kim }, them))); };
-  function hop(w, d, h, x, y, z, m, goc = 0, cha = scene) { const o = new T.Mesh(kho_hop, m); o.scale.set(w, h, d); o.position.copy(V(x, y, z)); o.rotation.y = goc * R; o.castShadow = o.receiveShadow = true; cha.add(o); return o; }
+  function hop(w, d, h, x, y, z, m, goc = 0, cha = scene) { const o = new T.Mesh(kho_hop, m); o.scale.set(w, h, d); o.position.copy(V(x, y, z)); o.rotation.y = goc * R; o.castShadow = o.receiveShadow = true; o.userData.tinh = cha === scene; cha.add(o); return o; }
   const kho_hop = new T.BoxGeometry(1, 1, 1);
   function chu(ds_, w, h, o = {}) { // bảng chữ vẽ bằng canvas; ds_: các dòng
     const px = (o.px || 128) * (opt.dt ? .6 : 1), c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px); const g = c.getContext('2d');
@@ -64,16 +64,20 @@
   // ---------- mẫu GLB
   const TEN = 'hn1 hn2 hn3 sg1 sg2 sg3 sg4 thaprua nhatho motcot nhasan thuyen ghe dua chuoi cot du rau ghenhua vespa xenuoc xoi den1 den2 den3 den4 ha1 ha2 ha3 pc1 pc2 pc3 pc4 mt1 mt2 q_ganh q_banhmi q_xichlo q_cub q_aodai q_doanhnhan moigioi chuacau lm81 xedap oto xesang ng_nam1 ng_nam2 ng_nu1 xx1 xx2'.split(' ');
   // Bộ mẫu chi tiết, chỉ máy tính nạp; điện thoại giữ bộ nhẹ
-  const MOI = 'sg5 sg6 sg7 cc1 cay1 cay2 bonsai chau bon maihien sapthit phoi cn1 cn2 cn3 cn4 cs1 cs2 cs3'.split(' ');
-  const DAY_MOI = { 1: [['sg5', 'sg1', 'cc1', 'sg7', 'sg2', 'sg6', 'sg4'], ['sg3', 'cc1', 'sg4', 'sg7']] };
+  const MOI = 'ha4 ha5 ha6 ha7 ns2 ns3 ns4 dua2 sg5 sg6 sg7 cc1 cay1 cay2 bonsai chau bon maihien sapthit phoi cn1 cn2 cn3 cn4 cs1 cs2 cs3'.split(' ');
+  const DAY_MOI = { 0: [['ns2', 'mt1', 'ns3', 'mt2', 'nhasan', 'ns4', 'mt1'], ['mt1', 'ns3', 'ns2', 'mt2']],
+    2: [['ha4', 'ha1', 'ha6', 'ha2', 'ha4', 'ha7', 'ha3'], ['ha2', 'ha4', 'ha1', 'ha3']],
+    3: [['pc1', 'ha5', 'hn3', 'ha6', 'hn1', 'pc3', 'hn2'], ['pc3', 'cc1', 'pc1', 'pc2']],
+    1: [['sg5', 'sg1', 'cc1', 'sg7', 'sg2', 'sg6', 'sg4'], ['sg3', 'cc1', 'sg4', 'sg7']] };
   function suaMat(m) {
     if (m.userData.van) return vanMat(m.userData.van, m.userData.nhuom);
     if (m.map) m.map.anisotropy = 8; if (m.transparent && m.map) { m.transparent = false; m.alphaTest = .45; m.depthWrite = true; } if (m.alphaTest) m.side = T.DoubleSide; return m;
   }
   async function napMau(tien) {
     const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); let n = 0;
-    const DS = opt.dt ? TEN : TEN.concat(MOI), cho_ = DS.slice(), tho = async () => { while (cho_.length) await motMau(cho_.shift()); }, motMau = async t => { const g = (await l.loadAsync('models/' + t + '.glb')).scene; if (opt.dt) await thuAnh(g); g.updateMatrixWorld(true); const son = { sg1: '#ffe9bf', sg2: '#cfe6dc', sg3: '#ffd9c6', sg4: '#dfe6f2' }[t]; g.traverse(o => { if (o.isMesh) { o.material = suaMat(o.material); if (son && !o.material.userData.son) { o.material.color.multiply(new T.Color(son)); o.material.userData.son = 1; } o.castShadow = o.receiveShadow = true; } }); kho[t] = g; tien && tien(++n / DS.length); };
+    const DS = opt.dt ? TEN : TEN.concat(MOI), cho_ = DS.slice(), tho = async () => { while (cho_.length) await motMau(cho_.shift()); }, motMau = async t => { const g = (await l.loadAsync('models/' + t + '.glb')).scene; if (opt.dt) await thuAnh(g); g.updateMatrixWorld(true); const son = { sg1: '#ffe9bf', sg2: '#cfe6dc', sg3: '#ffd9c6', sg4: '#dfe6f2' }[t]; g.traverse(o => { if (o.isMesh) { o.material = suaMat(o.material); if (son && !o.material.userData.son) { o.material.color.multiply(new T.Color(son)); o.material.userData.son = 1; } o.castShadow = o.receiveShadow = true; } }); if (t === 'cay1' || t === 'cay2') g.traverse(o => { if (o.isMesh && o.material.alphaTest) o.material.alphaTest = .2; }); kho[t] = g; tien && tien(++n / DS.length); };
     await Promise.all(Array.from({ length: opt.dt ? 5 : DS.length }, tho));
+    if (!opt.dt) { let chung; for (const t of ['cn1', 'cn2', 'cn3', 'cn4', 'cs1', 'cs2', 'cs3']) kho[t].traverse(o => { if (o.isMesh) o.material = chung = chung || o.material; }); } // cục nóng, cửa sổ chung một ảnh vân
   }
   function cayDa() { // cây tán tròn: thân + các tấm lá, pháp tuyến hướng ra ngoài để tán sáng đều
     let sd = 11; const rd = (a, b) => { sd = sd * 16807 % 2147483647; return a + sd / 2147483647 * (b - a); };
@@ -89,21 +93,32 @@
     G.add(new T.Mesh(geo, la)); G.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); G.updateMatrixWorld(true); kho.da = G;
   }
   const hopMau = t => kho[t].userData.hop || (kho[t].userData.hop = new T.Box3().setFromObject(kho[t]));
-  function dat(t, x, y, z = 0, goc = 0, co = 1) { if (t === 'da' && !opt.dt && Math.hypot(x, y) < 34) t = Math.round(x * 3 + y * 7) % 2 ? 'cay1' : 'cay2'; (ds[t] = ds[t] || []).push(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), goc * R), new T.Vector3(co, co, co))); }
+  function dat(t, x, y, z = 0, goc = 0, co = 1) { if (t === 'dua' && !opt.dt) t = 'dua2'; if (t === 'da' && !opt.dt && Math.hypot(x, y) < 34) t = Math.round(x * 3 + y * 7) % 2 ? 'cay1' : 'cay2'; (ds[t] = ds[t] || []).push(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), goc * R), new T.Vector3(co, co, co))); }
   const noi = [], gioU = { value: 0 }; // thuyền trên sông dập dềnh, cây đung đưa theo gió
   function dapDenh() { const m = new T.Matrix4(), r = new T.Matrix4(), e = new T.Euler(); for (const { im, goc, con } of noi) { goc.forEach((g, i) => { const p = i * 1.9 + g.elements[12] * .3; r.makeRotationFromEuler(e.set(Math.sin(gio * .9 + p) * .018, Math.sin(gio * .31 + p) * .025, Math.sin(gio * 1.15 + p * 1.4) * .04)); r.setPosition(0, Math.sin(gio * 1.05 + p) * .035, 0); im.setMatrixAt(i, m.multiplyMatrices(g, r).multiply(con)); }); im.instanceMatrix.needsUpdate = true; } }
   function dungDua(m) { if (m.userData.gio) return; m.userData.gio = 1; m.onBeforeCompile = s => { s.uniforms.gioT = gioU; const a = 'mvPosition = modelViewMatrix * mvPosition;', c = T.ShaderChunk.project_vertex; if (!c.includes(a)) return; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float gioT;').replace('#include <project_vertex>', c.replace(a, 'float gh = clamp(mvPosition.y - 1.1, 0., 6.); float gp = gioT + mvPosition.x * .35 + mvPosition.z * .27; mvPosition.x += gh * gh * .0045 * (sin(gp * 1.3) + .5 * sin(gp * 2.9)) + gh * .006 * sin(gp * 5.3 + mvPosition.y * 3.); mvPosition.z += gh * gh * .003 * sin(gp * 1.05 + 1.7);\n' + a)); }; m.customProgramCacheKey = () => 'gio'; m.needsUpdate = true; }
   function xa() { // gom mọi bản sao cùng mẫu thành một lần vẽ
     const M = new T.Matrix4();
-    for (const t in ds) kho[t].traverse(o => { if (!o.isMesh) return; if (/^(dua|da|chuoi|cay1|cay2)$/.test(t)) [].concat(o.material).forEach(dungDua); const im = new T.InstancedMesh(o.geometry, o.material, ds[t].length); ds[t].forEach((m, i) => im.setMatrixAt(i, M.multiplyMatrices(m, o.matrixWorld))); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); if (/^(ghe|thuyen)$/.test(t)) noi.push({ im, goc: ds[t].slice(), con: o.matrixWorld.clone() }); }); ds = {};
+    for (const t in ds) kho[t].traverse(o => { if (!o.isMesh) return; if (/^(dua|dua2|da|chuoi|cay1|cay2)$/.test(t)) [].concat(o.material).forEach(dungDua); const im = new T.InstancedMesh(o.geometry, o.material, ds[t].length); ds[t].forEach((m, i) => im.setMatrixAt(i, M.multiplyMatrices(m, o.matrixWorld))); if (t === 'da' && !opt.dt) ds[t].forEach((m, i) => im.setColorAt(i, new T.Color().setHSL(.2 + (i * 7 % 11) * .012, .3, .5 + (i * 5 % 9) * .035))); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); if (/^(ghe|thuyen)$/.test(t)) noi.push({ im, goc: ds[t].slice(), con: o.matrixWorld.clone() }); }); ds = {};
+  }
+  // Gộp các khối đứng yên cùng chất liệu dưới một nhóm thành một lần vẽ (chỉ máy tính)
+  function gop(cha, loc = () => true) {
+    cha.updateMatrixWorld(true); const ve0 = cha.matrixWorld.clone().invert(), N = new Map();
+    cha.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.visible || !loc(o)) return; const a = o.geometry.attributes, k = [o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, Object.keys(a).sort().map(n => n + a[n].itemSize)].join(); N.has(k) ? N.get(k).push(o) : N.set(k, [o]); });
+    for (const L_ of N.values()) { if (L_.length < 2) continue; const G = {}, ix = []; let s = 0; const v = new T.Vector3(), M = new T.Matrix4(), Q = new T.Matrix3();
+      for (const o of L_) { M.multiplyMatrices(ve0, o.matrixWorld); Q.getNormalMatrix(M); const g = o.geometry, a = g.attributes, n = a.position.count, lat = M.determinant() < 0;
+        for (const t in a) { const r = G[t] || (G[t] = { d: [], c: a[t].itemSize }); for (let i = 0; i < n; i++) if (t === 'position' || t === 'normal') { v.fromBufferAttribute(a[t], i); t === 'normal' ? v.applyMatrix3(Q).normalize() : v.applyMatrix4(M); r.d.push(v.x, v.y, v.z); } else for (let c = 0; c < r.c; c++) r.d.push(a[t].getComponent(i, c)); }
+        const m = g.index ? g.index.count : n; for (let i = 0; i < m; i += 3) { const q = [0, 1, 2].map(j => s + (g.index ? g.index.getX(i + j) : i + j)); lat ? ix.push(q[0], q[2], q[1]) : ix.push(...q); } s += n; }
+      const g = new T.BufferGeometry(); for (const t in G) g.setAttribute(t, new T.Float32BufferAttribute(G[t].d, G[t].c)); g.setIndex(ix); const o = new T.Mesh(g, L_[0].material); o.castShadow = L_[0].castShadow; o.receiveShadow = L_[0].receiveShadow; o.renderOrder = L_[0].renderOrder; L_.forEach(x => x.removeFromParent()); cha.add(o); }
   }
   const ban = t => { const g = T.SkeletonUtils.clone(kho[t]); return g; };
 
   // ---------- nhà
   function coNha(t) {
     const h = hopMau(t), p = t.slice(0, 2), w = h.max.x - h.min.x; let sc, truoc, mep, cao;
-    if (THAN[p] && t !== 'nhasan') { sc = Math.min({ pc: 1.4, ha: 1.2, mt: 1.25 }[p], 3.55 / w); truoc = THAN[p] * sc; mep = NHA - .85 * sc; cao = 1.78 * sc; }
+    if (THAN[p] && t !== 'nhasan' && !/^ha[4-7]$/.test(t)) { sc = Math.min({ pc: 1.4, ha: 1.2, mt: 1.25 }[p], 3.55 / w); truoc = THAN[p] * sc; mep = NHA - .85 * sc; cao = 1.78 * sc; }
     else if (t === 'nhasan') { sc = .76; truoc = h.max.z * sc; mep = NHA - .1; cao = 2.2; } else { sc = Math.min(1.5, 3.5 / w); truoc = h.max.z * sc; mep = NHA - .06; cao = 2.75; }
+    if (/^ns/.test(t)) cao = Math.min(1.75, h.max.y * sc * .6);
     return { sc, truoc, mep, cao, w: Math.min(3.45, w * sc), d: truoc + Math.min(-h.min.z * sc, 3), h: h.max.y * sc };
   }
   const TANG = 1.75;
@@ -122,10 +137,10 @@
     // biển số nhô ra lề đường, cờ chủ treo dưới
     const zb = 3.6, d = NHA - .75, th = gocDi(k), p = vt(k, s + 1.25, d); hop(1.7, .05, .05, ...vt(k, s + 1.25, NHA - .5), zb + .47, mau('#1b1b1b', .5, .4), th);
     const bien = []; for (const x of [0, 180]) { const b = bienSo(o, '#12407c'); bien.push(b); dung(b, p[0], p[1], zb, th + x); b.translateZ(.035); } hop(.94, .06, .7, p[0], p[1], zb, mau('#12407c', .4), th);
-    const co = hop(.86, .03, 1.0, p[0], p[1], zb - .95, mau(MAU_CHU[0], .7), th); co.visible = false;
+    const co = hop(.86, .03, 1.0, p[0], p[1], zb - .95, mau(MAU_CHU[0], .7), th); co.visible = false; co.userData.tinh = false;
     // ô trên đường
     
-    const bang = new T.Group(); { const b = hop(.8, .05, 1, 0, 0, .52, mau('#b3140f', .4), 0, bang), n = chu(['NHÀ', 'BÁN'], .76, .9, { cao: .8 }); n.position.set(0, .54, .032); bang.add(n); bang.rotation.y = q * R; bang.position.copy(V(...vt(k, s - 1.25, 3.35), HE)); scene.add(bang); }
+    const bang = new T.Group(); { const b = hop(.8, .05, 1, 0, 0, .52, mau('#b3140f', .4), 0, bang), n = chu(['NHÀ', 'BÁN'], .76, .9, { cao: .8 }); n.position.set(0, .54, .032); bang.add(n); bang.rotation.y = q * R; bang.position.copy(V(...vt(k, s - 1.25, 3.35), HE)); if (!opt.dt) bang.scale.setScalar(.72); scene.add(bang); }
     lo[o] = { t, g, than, tangs, co, bien, bang, c, k, s, q, chu: -2, tang: -1, cao: 0, dich: 0 };
   }
   function nha(o, chuNha, tang, cam_) {
@@ -179,7 +194,7 @@
     let a = 0; for (let k = 0; k < 4; k++) {
       let i = 0; for (const q of L.KHU.filter(q => q.vung === k)) { cong(k, -12.6 + 3.6 * i + (i ? 0 : -.2), q.ten, a++); nam(mangKhu(q), ...vt(k, -12.6 + 3.6 * (i + q.so / 2), 0), .012, gocDi(k)); i += q.so; }
       DAY[k][1].forEach((t, j) => { const s = -5.4 + 3.6 * j, c = coNha(t), q = quay(k, -1); dat(t, ...vt(k, s, -(NHA + c.truoc)), HE, q, c.sc); if (j % 3) return; const ten = QUANH[k][j / 3], th = gocDi(k), m = ['#1d7a3c', '#b8281c', '#d08a12', '#1b5ea8'][(k + j) % 4];
-        hop(3, .08, .72, ...vt(k, s, -(c.mep - .12)), c.cao + .3, mau(m, .6), q); dung(chu([ten], 2.9, .66, { cao: .8 }), ...vt(k, s, -(c.mep - .12)), c.cao + .3, q).translateZ(.05); const p = vt(k, s - 1.8, -4.02), sat = mau('#2a2a2a', .5, .5), P = d => vt(k, s - 1.8, d);
+        hop(3, .08, .72, ...vt(k, s, -(c.mep - .12)), c.cao + .3, mau(m, .6), q); dung(chu([ten], 2.9, .66, { cao: .8 }), ...vt(k, s, -(c.mep - .12)), c.cao + .3, q).translateZ(.05); const sb = s + (j ? 1.8 : -1.8), p = vt(k, sb, -4.02), sat = mau('#2a2a2a', .5, .5), P = d => vt(k, sb, d);
         hop(.09, .09, 3.9, ...P(-3.2), HE + 1.95, sat, th); hop(1.7, .07, .07, ...P(-4.02), HE + 3.86, sat, th); hop(1.5, .1, .95, ...p, HE + 3.3, mau(m, .6), th);
         for (const x of [0, 180]) dung(chu(ten.split(' '), 1.42, .87, { vien: '#ffe9a8', cao: .66 }), ...p, HE + 3.3, th + x).translateZ(.06); });
     }
@@ -207,5 +222,5 @@
   let nhip = null, choBong = 9, noBong = false; // điện thoại: vẽ lại bóng tối đa 2 lần mỗi giây
   function ve(dt, that) { gio += dt; gioU.value = gio; dapDenh(); if (nhip && that) nhip.tick(that); if (songMap) songMap.offset.set(gio * .012, gio * .008); for (const o in lo) { const n = lo[o]; if (Math.abs(n.cao - n.dich) > .001) { n.cao += (n.dich - n.cao) * Math.min(1, dt * 3.5); R3.shadowMap.needsUpdate = true; } n.than.position.y = n.cao; n.tangs.position.y = n.cao - n.dich; } if (opt.dt) { const M = R3.shadowMap; choBong += dt; noBong = noBong || M.needsUpdate; M.needsUpdate = noBong && choBong > .5; if (M.needsUpdate) { choBong = 0; noBong = false; } } post ? post.render(dt) : R3.render(scene, cam); }
   function anhSang(x) { nang.intensity = (opt.dt ? 3.4 : 4) * (1 - .85 * x); scene.environmentIntensity = (opt.dt ? .75 : .5) * (1 - .3 * x); scene.backgroundIntensity = 1 - .62 * x; scene.backgroundBlurriness = .35 * x; scene.fog.color.set('#c3d3de').lerp(new T.Color('#7f8a91'), x); scene.fog.near = 70 - 48 * x; scene.fog.far = 230 - 110 * x; }
-  self.CANH = { anhSang, get song() { return songMap; }, get dt() { return !!(opt && opt.dt); }, get nhip() { return nhip; }, dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
+  self.CANH = { anhSang, gop, get song() { return songMap; }, get dt() { return !!(opt && opt.dt); }, get nhip() { return nhip; }, dat, xa, coNha, vanMat, DAY, nap, ve, nha, vt, V, cho, gocDi, quay, ban, kho, lo, mau, chu, hop, MAU_CHU, MAU_KHU, NUA, NHA, HE, get cam() { return cam; }, get scene() { return scene; }, get R3() { return R3; }, get tuongNhom() { return tuongNhom; } };
 })();

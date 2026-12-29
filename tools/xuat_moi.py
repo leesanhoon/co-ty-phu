@@ -18,8 +18,8 @@ M = {
  'ns2': dict(u='835913', xoay=0, theo='x', co=3.6, tam=12000, anh=1024),
  'ns3': dict(u='fce03a', xoay=0, theo='x', co=3.6, tam=10000, anh=512),
  'ns4': dict(u='2dc6d0', xoay=-270, theo='x', co=3.4, tam=12000, anh=512),
- 'cay1': dict(u='d989c0', theo='z', co=5.6, tam=9000, anh=512, la='leaves', giu=.5),
- 'cay2': dict(u='a9fabf', theo='z', co=5.2, tam=9000, anh=512, la='DB2X2', giu=.6),
+ 'cay1': dict(u='d989c0', theo='z', co=5.6, tam=9000, anh=512, la='leaves', giu=.75),
+ 'cay2': dict(u='a9fabf', theo='z', co=5.2, tam=9000, anh=512, la='DB2X2', giu=.85),
  'dua2': dict(u='08ccca', theo='z', co=4.6, tam=1800, anh=512, la='Material.002', giu=1),
  'bonsai': dict(u='d2edb3', theo='z', co=1.0, tam=2400, anh=512, cat=((-150, -140, -5), (120, 140, 400))),
  'chau': dict(u='9c6ecc', theo='z', co=.85, tam=800, anh=512),
@@ -71,6 +71,15 @@ def anh_rgb(i):
     n = bpy.data.images.new('rgb_' + i.name, *i.size, alpha=False); n.colorspace_settings.name = i.colorspace_settings.name
     a = np.empty(len(i.pixels), dtype=np.float32); i.pixels.foreach_get(a); n.pixels.foreach_set(a); n.pack(); return n
 
+# Ô có chữ Hán trong ảnh vân của 724109 (ảnh 1024, gốc trên trái): tô phẳng bằng màu nền của chính ô đó
+O_CHU = [(872,16,1016,276),(866,300,1018,540),(926,750,1006,1000),(24,838,210,906),(276,836,515,916),(705,826,866,888),(22,938,238,1018),(254,926,418,988),(430,922,560,992),(568,924,702,988),(750,928,878,982)]
+def xoa_chu(i):
+    import numpy as np
+    w, h = i.size; a = np.empty(w * h * 4, dtype=np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+    for x0, y0, x1, y1 in O_CHU:
+        o = a[h - y1 * h // 1024:h - y0 * h // 1024, x0 * w // 1024:x1 * w // 1024]; o[:] = np.median(o.reshape(-1, 4), axis=0)
+    i.pixels.foreach_set(a.ravel()); i.update(); i.pack()
+
 KQ = {}
 for ten in CHON:
     c = M[ten]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f"{GOC}/{c['u']}.glb"); bpy.context.view_layer.update()
@@ -118,6 +127,8 @@ for ten in CHON:
         for n in m.node_tree.nodes:
             if n.type == 'TEX_IMAGE' and n.image: n.image = anh_rgb(n.image)
             if n.type == 'TEX_IMAGE' and n.image and max(n.image.size) > c['anh']: q = c['anh'] / max(n.image.size); n.image.scale(max(1, int(n.image.size[0] * q)), max(1, int(n.image.size[1] * q)))
+    if 'nua' in c:
+        for i in {n.image for m in o.data.materials if m and m.use_nodes for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image}: xoa_chu(i)
     f = f'{RA}/{ten}.glb'; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', use_selection=True, export_image_format='WEBP', export_image_quality=82, export_animations=False, export_yup=True)
     KQ[ten] = [truoc, tam(o.data), os.path.getsize(f) // 1024, [round(x * k, 2) for x in d]]; print('XUAT', ten, truoc, '->', KQ[ten][1], 'tam giac', KQ[ten][2], 'KB', 'co', KQ[ten][3], 'vl', len(o.data.materials), flush=True)
