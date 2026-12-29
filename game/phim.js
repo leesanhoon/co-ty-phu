@@ -40,7 +40,7 @@
         { chu: 'Miền Tây', f(x, o) { const s = tron(-17, -2, x); o.a.copy(P(0, s, 0, tron(11.5, 7.4, em(x)))); o.b.copy(P(0, s + 11, .4, 1.2)); o.f = 50; } },
         { chu: 'Sài Gòn', f(x, o) { const s = tron(-9, 4, x); o.a.copy(P(1, s, -.6, 1.25)); o.b.copy(P(1, s + 9, .8, 2.6)); o.f = 56; } },
         { chu: 'Miền Trung', f(x, o) { const s = tron(7, -5, x); o.a.copy(P(2, s, -2.5, 2)); o.b.copy(P(2, s + 3.4, 5, 2.3)); o.f = 54; } },
-        { chu: 'Hà Nội', f(x, o) { const s = tron(-8, 3, x); o.a.copy(P(3, s, 0, tron(2, 7.5, em(x)))); o.b.copy(P(3, s + 10, .4, 2.4)); o.f = 52; } }].map(c => Object.assign(c, { d: 1.9 }));
+        { chu: 'Hà Nội', f(x, o) { const s = tron(-8, 3, x); o.a.copy(P(3, s, 0, tron(1.5, 3, em(x)))); o.b.copy(P(3, s + 10, .4, 2.3)); o.f = 52; } }].map(c => Object.assign(c, { d: 1.9 }));
       const nguoi = ng.map((p, i) => ({ d: 1.15, chu: ten(i), f(x, o) { const z = dai(p); o.a.copy(tai(p.g, tron(1.15, .35, em(x)), 1.55, z)); o.b.copy(tai(p.g, 0, 1.15, 0)); o.f = 42; } }));
       const A = new T.Vector3(), B = new T.Vector3(); return [...bay_, ...nguoi, { d: 1.7, chu: cuoi.chu, f(x, o) { cuoi.dich(A, B); const q = em(x), g = cuoi.g; o.a.copy(tai(g, 2.2, 4.6, -7)).lerp(A, q); o.b.copy(tai(g, 0, 1, 1)).lerp(B, q); o.f = 52; } }];
     },
